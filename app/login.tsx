@@ -1,31 +1,13 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { theme } from '../src/theme';
+import { router } from 'expo-router';
+import LoginForm from '../src/components/LoginForm';
 
-// Placeholder only. The login screen is the next task; this route exists
-// so the splash has somewhere to go.
-export default function LoginPlaceholder() {
+// Thin route: the screen lives in LoginForm so it can be tested
+// without the router. A correct login replaces the stack with home.
+export default function Login() {
   return (
-    <View style={styles.container}>
-      <Text style={styles.heading}>Log in</Text>
-      <Text style={styles.body}>The login screen is next.</Text>
-    </View>
+    <LoginForm
+      onLoggedIn={() => router.replace('/home')}
+      onCreateAccount={() => router.push('/signup')}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: theme.colors.surface,
-    padding: theme.spacing.space200,
-  },
-  heading: {
-    ...theme.typography.screenTitle,
-    color: theme.colors.text,
-  },
-  body: {
-    ...theme.typography.body,
-    color: theme.colors.textSubtle,
-  },
-});

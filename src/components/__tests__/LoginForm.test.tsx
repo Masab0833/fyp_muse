@@ -1,0 +1,95 @@
+import { AccessibilityInfo } from 'react-native';
+import { act, fireEvent, render } from '@testing-library/react-native';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  jest,
+} from '@jest/globals';
+import LoginForm from '../LoginForm';
+
+// In this testing-library version fireEvent is async: every call must
+// be awaited, or the state update it triggers has not flushed yet
+// when the next line asserts.
+describe('LoginForm', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    jest
+      .spyOn(AccessibilityInfo, 'isReduceMotionEnabled')
+      .mockResolvedValue(true);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    jest.useRealTimers();
+  });
+
+  const renderForm = async () => {
+    const onLoggedIn = jest.fn();
+    const onCreateAccount = jest.fn();
+    const utils = await render(
+      <LoginForm onLoggedIn={onLoggedIn} onCreateAccount={onCreateAccount} />,
+    );
+    return { ...utils, onLoggedIn, onCreateAccount };
+  };
+
+  it('renders the logo, heading, fields and button', async () => {
+    const { getByTestId, getByText } = await renderForm();
+    expect(getByTestId('login-logo')).toBeTruthy();
+    expect(getByText('Welcome back')).toBeTruthy();
+    expect(getByTestId('email-field')).toBeTruthy();
+    expect(getByTestId('password-field')).toBeTruthy();
+    expect(getByText('Log in')).toBeTruthy();
+    expect(getByText('Forgot password')).toBeTruthy();
+    expect(getByText('Create account')).toBeTruthy();
+  });
+
+  it('shows the error line for wrong details', async () => {
+    const { getByTestId, getByText, queryByText } = await renderForm();
+    expect(queryByText('Email or password is wrong. Try again.')).toBeNull();
+    await fireEvent.changeText(
+      getByTestId('email-field'),
+      'demo@safesafar.app',
+    );
+    await fireEvent.changeText(getByTestId('password-field'), 'wrong');
+    await fireEvent.press(getByTestId('login-button'));
+    expect(getByText('Email or password is wrong. Try again.')).toBeTruthy();
+  });
+
+  it('shows the spinner and calls onLoggedIn for correct details', async () => {
+    const { getByTestId, onLoggedIn } = await renderForm();
+    await fireEvent.changeText(
+      getByTestId('email-field'),
+      'demo@safesafar.app',
+    );
+    await fireEvent.changeText(getByTestId('password-field'), 'demo1234');
+    await fireEvent.press(getByTestId('login-button'));
+    expect(getByTestId('auth-spinner')).toBeTruthy();
+    // Async advance, not the sync one: the spinner's ring animation
+    // schedules frames while timers run, and only the async advance
+    // lets the act queue drain between them. The sync advance leaves
+    // the queue jammed and the next test's render never mounts.
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(1000);
+    });
+    expect(onLoggedIn).toHaveBeenCalledTimes(1);
+    expect(onLoggedIn).toHaveBeenCalledWith('demo');
+  });
+
+  it('toggles the password between hidden and shown', async () => {
+    const { getByTestId, getByText } = await renderForm();
+    const field = getByTestId('password-field');
+    expect(field.props.secureTextEntry).toBe(true);
+    await fireEvent.press(getByTestId('password-toggle'));
+    expect(field.props.secureTextEntry).toBe(false);
+    expect(getByText('Hide')).toBeTruthy();
+  });
+
+  it('sends new users to the signup screen', async () => {
+    const { getByTestId, onCreateAccount } = await renderForm();
+    await fireEvent.press(getByTestId('create-account-link'));
+    expect(onCreateAccount).toHaveBeenCalledTimes(1);
+  });
+});
