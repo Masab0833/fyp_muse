@@ -1,0 +1,112 @@
+// Design tokens for SafeSafar, taken from DESIGN.md (Atlassian Design
+// System, adapted for this app). Components read from here and nowhere
+// else: no hard-coded hex or sizes in components, so a rebrand is one
+// file, not a search through every screen.
+
+// The system font is the default in React Native, so no fontFamily is
+// set anywhere: SF Pro on iOS, Roboto on Android, exactly as DESIGN.md
+// requires. Atlassian Sans is proprietary and not available to us.
+export const theme = {
+  colors: {
+    surface: '#FFFFFF',
+    surfaceSunken: '#F8F8F8',
+    text: '#292A2E',
+    textSubtle: '#505258',
+    textSubtlest: '#6B6E76',
+    textInverse: '#FFFFFF',
+    textSelected: '#1868DB',
+    border: '#0B120E24',
+    borderBold: '#7D818A',
+    borderInput: '#8C8F97',
+    borderFocused: '#4688EC',
+    borderSelected: '#1868DB',
+    link: '#1868DB',
+    brand: '#1868DB',
+    backgroundBrandBold: '#1868DB',
+    backgroundSelected: '#E9F2FE',
+    blanket: '#050C1F75',
+    // Semantic roles. Each role means one thing in the app; never use an
+    // accent colour as a stand-in for a role.
+    danger: {
+      background: '#FFECEB',
+      backgroundBold: '#C9372C',
+      text: '#AE2E24',
+      textBolder: '#5D1F1A',
+      icon: '#C9372C',
+      border: '#E2483D',
+    },
+    warning: {
+      background: '#FFF5DB',
+      // Warning bold is light yellow, so text on it stays dark.
+      backgroundBold: '#FBC828',
+      text: '#9E4C00',
+      textBolder: '#693200',
+      textInverse: '#292A2E',
+      icon: '#E06C00',
+      border: '#E06C00',
+    },
+    success: {
+      background: '#EFFFD6',
+      backgroundBold: '#5B7F24',
+      text: '#4C6B1F',
+      textBolder: '#37471F',
+      icon: '#6A9A23',
+      border: '#6A9A23',
+    },
+    information: {
+      background: '#E9F2FE',
+      backgroundBold: '#1868DB',
+      text: '#1558BC',
+      textBolder: '#123263',
+      icon: '#357DE8',
+      border: '#357DE8',
+    },
+  },
+  typography: {
+    // Body is 17pt, not the web system's 14px: the minimum readable
+    // body size on a phone, per Apple HIG and DESIGN.md.
+    screenTitle: { fontSize: 28, fontWeight: '700' as const, lineHeight: 34 },
+    sectionTitle: { fontSize: 22, fontWeight: '600' as const, lineHeight: 28 },
+    heading: { fontSize: 20, fontWeight: '600' as const, lineHeight: 25 },
+    body: { fontSize: 17, fontWeight: '400' as const, lineHeight: 25 },
+    secondary: { fontSize: 15, fontWeight: '400' as const, lineHeight: 20 },
+    caption: { fontSize: 12, fontWeight: '400' as const, lineHeight: 16 },
+    buttonLabel: { fontSize: 17, fontWeight: '600' as const, lineHeight: 22 },
+    metric: { fontSize: 28, fontWeight: '700' as const, lineHeight: 32 },
+  },
+  spacing: {
+    space050: 4,
+    space100: 8,
+    space150: 12,
+    space200: 16,
+    space300: 24,
+    space400: 32,
+    space500: 40,
+  },
+  radius: {
+    xsmall: 2,
+    small: 4,
+    medium: 6,
+    large: 8,
+    xlarge: 12,
+    // Pills and avatars: a number larger than any element, so the ends
+    // are fully round.
+    full: 999,
+  },
+  motion: {
+    // Milliseconds, from DESIGN.md. Ease-out for entrances, ease-in for
+    // exits; transform and opacity only, never layout properties.
+    duration: {
+      instant: 0,
+      xxshort: 50,
+      xshort: 100,
+      short: 150,
+      medium: 200,
+      long: 250,
+      xlong: 400,
+      xxlong: 600,
+    },
+  },
+} as const;
+
+export type Theme = typeof theme;
