@@ -8,6 +8,7 @@ import {
   it,
   jest,
 } from '@jest/globals';
+import { AuthProvider } from '../../store/AuthContext';
 import LoginForm from '../LoginForm';
 
 // In this testing-library version fireEvent is async: every call must
@@ -29,8 +30,16 @@ describe('LoginForm', () => {
   const renderForm = async () => {
     const onLoggedIn = jest.fn();
     const onCreateAccount = jest.fn();
+    // The form reads its accounts from the shared store, so the test
+    // renders it inside the provider, seeded from the real bundled
+    // accounts file.
     const utils = await render(
-      <LoginForm onLoggedIn={onLoggedIn} onCreateAccount={onCreateAccount} />,
+      <AuthProvider>
+        <LoginForm
+          onLoggedIn={onLoggedIn}
+          onCreateAccount={onCreateAccount}
+        />
+      </AuthProvider>,
     );
     return { ...utils, onLoggedIn, onCreateAccount };
   };
@@ -44,6 +53,12 @@ describe('LoginForm', () => {
     expect(getByText('Log in')).toBeTruthy();
     expect(getByText('Forgot password')).toBeTruthy();
     expect(getByText('Create account')).toBeTruthy();
+  });
+
+  it('renders the photo background and the card', async () => {
+    const { getByTestId } = await renderForm();
+    expect(getByTestId('login-background')).toBeTruthy();
+    expect(getByTestId('login-card')).toBeTruthy();
   });
 
   it('shows the error line for wrong details', async () => {
@@ -67,6 +82,10 @@ describe('LoginForm', () => {
     await fireEvent.changeText(getByTestId('password-field'), 'demo1234');
     await fireEvent.press(getByTestId('login-button'));
     expect(getByTestId('auth-spinner')).toBeTruthy();
+    // The checking state keeps the photo behind the card, with the
+    // spinner inside the card instead of on the photo.
+    expect(getByTestId('login-background')).toBeTruthy();
+    expect(getByTestId('login-card')).toBeTruthy();
     // Async advance, not the sync one: the spinner's ring animation
     // schedules frames while timers run, and only the async advance
     // lets the act queue drain between them. The sync advance leaves

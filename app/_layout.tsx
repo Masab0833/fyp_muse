@@ -1,7 +1,14 @@
 import { Stack } from 'expo-router';
+import { AuthProvider } from '../src/store/AuthContext';
 
 // The route map is the app/ folder. Header is off everywhere: screens
 // draw their own top bar per DESIGN.md, never the platform default.
+// AuthProvider sits above the stack so the login and signup screens
+// share one account list.
 export default function RootLayout() {
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <AuthProvider>
+      <Stack screenOptions={{ headerShown: false }} />
+    </AuthProvider>
+  );
 }

@@ -12,17 +12,19 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { getMockUsers } from '../data/mock-users';
+import { useAuth } from '../store/AuthContext';
 import { theme } from '../theme';
-import type { MockUser } from '../types/user';
 import { checkLogin } from '../utils/auth';
 import AuthSpinner from './AuthSpinner';
 import EmailField from './EmailField';
+import LoginBackground from './LoginBackground';
 import PasswordField from './PasswordField';
 
-// The login screen: logo, heading, email and password, one button, two
-// links. Copy follows DESIGN.md: sentence case, plain words, errors are
-// reason plus fix. No em dashes, no quotes.
+// The login screen: the Hunza Valley photo behind, the form in one
+// solid white card on top of it. Copy follows DESIGN.md: sentence case,
+// plain words, errors are reason plus fix. No em dashes, no quotes.
+// Behaviour is unchanged: same validation, same error line, same 900ms
+// spinner on success.
 const LOGO_SIZE = 64;
 const ERROR_MESSAGE = 'Email or password is wrong. Try again.';
 const SPINNER_DELAY = 900;
@@ -40,18 +42,11 @@ export default function LoginForm({
   const [password, setPassword] = useState('');
   const [loginFailed, setLoginFailed] = useState(false);
   const [checking, setChecking] = useState(false);
-  // The bundled accounts load synchronously on first render: the file
-  // is local, so there is no waiting state, and a corrupt file still
-  // lands on the designed error view below instead of a crash.
-  const [accounts] = useState<
-    { ok: true; users: MockUser[] } | { ok: false }
-  >(() => {
-    try {
-      return { ok: true, users: getMockUsers() };
-    } catch {
-      return { ok: false };
-    }
-  });
+  // The account list comes from the shared store at the root: the
+  // signup screen adds to this same list, so a new account can log in
+  // during the same session. A corrupt bundled file still lands on
+  // the designed error view below instead of a crash.
+  const { accounts } = useAuth();
   const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -96,108 +91,122 @@ export default function LoginForm({
 
   if (!accounts.ok) {
     return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.centered}>
-          <Text style={styles.heading}>Welcome back</Text>
-          <Text style={styles.body}>
-            The login list could not be loaded. Close the app and try again.
-          </Text>
-        </View>
-      </SafeAreaView>
+      <LoginBackground>
+        <SafeAreaView style={styles.container}>
+          <View style={styles.centered}>
+            <View testID="login-card" style={styles.card}>
+              <Text style={styles.heading}>Welcome back</Text>
+              <Text style={styles.body}>
+                The login list could not be loaded. Close the app and try
+                again.
+              </Text>
+            </View>
+          </View>
+        </SafeAreaView>
+      </LoginBackground>
     );
   }
 
   if (checking) {
     return (
-      <SafeAreaView style={styles.container}>
-        <View style={styles.centered}>
-          <AuthSpinner />
-        </View>
-      </SafeAreaView>
+      <LoginBackground>
+        <SafeAreaView style={styles.container}>
+          <View style={styles.centered}>
+            <View testID="login-card" style={styles.card}>
+              <View style={styles.spinner}>
+                <AuthSpinner />
+              </View>
+            </View>
+          </View>
+        </SafeAreaView>
+      </LoginBackground>
     );
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.keyboard}
-      >
-        <ScrollView
-          contentContainerStyle={styles.content}
-          keyboardShouldPersistTaps="handled"
+    <LoginBackground>
+      <SafeAreaView style={styles.container}>
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          style={styles.keyboard}
         >
-          <Image
-            testID="login-logo"
-            source={require('../../assets/images/logo.png')}
-            style={styles.logo}
-            accessibilityRole="image"
-            accessibilityLabel="SafeSafar logo"
-          />
-          <Text style={styles.heading}>Welcome back</Text>
-
-          <EmailField
-            value={email}
-            onChangeText={onEmailChange}
-            invalid={loginFailed}
-            onSubmitEditing={() => passwordRef.current?.focus()}
-          />
-          <PasswordField
-            value={password}
-            onChangeText={onPasswordChange}
-            invalid={loginFailed}
-            inputRef={passwordRef}
-            onSubmitEditing={submit}
-          />
-
-          {loginFailed ? (
-            <Text
-              testID="login-error"
-              accessibilityLiveRegion="polite"
-              style={styles.error}
-            >
-              {ERROR_MESSAGE}
-            </Text>
-          ) : null}
-
-          <Pressable
-            testID="forgot-password"
-            accessibilityRole="button"
-            onPress={onForgotPassword}
-            style={styles.forgot}
+          <ScrollView
+            contentContainerStyle={styles.content}
+            keyboardShouldPersistTaps="handled"
           >
-            <Text style={styles.link}>Forgot password</Text>
-          </Pressable>
+            <View testID="login-card" style={styles.card}>
+              <Image
+                testID="login-logo"
+                source={require('../../assets/images/logo.png')}
+                style={styles.logo}
+                accessibilityRole="image"
+                accessibilityLabel="SafeSafar logo"
+              />
+              <Text style={styles.heading}>Welcome back</Text>
 
-          <Pressable
-            testID="login-button"
-            accessibilityRole="button"
-            onPress={submit}
-            style={styles.button}
-          >
-            <Text style={styles.buttonText}>Log in</Text>
-          </Pressable>
+              <EmailField
+                value={email}
+                onChangeText={onEmailChange}
+                invalid={loginFailed}
+                onSubmitEditing={() => passwordRef.current?.focus()}
+              />
+              <PasswordField
+                value={password}
+                onChangeText={onPasswordChange}
+                invalid={loginFailed}
+                inputRef={passwordRef}
+                onSubmitEditing={submit}
+              />
 
-          <View style={styles.signupRow}>
-            <Text style={styles.body}>New here? </Text>
-            <Pressable
-              testID="create-account-link"
-              accessibilityRole="button"
-              onPress={onCreateAccount}
-            >
-              <Text style={styles.link}>Create account</Text>
-            </Pressable>
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+              {loginFailed ? (
+                <Text
+                  testID="login-error"
+                  accessibilityLiveRegion="polite"
+                  style={styles.error}
+                >
+                  {ERROR_MESSAGE}
+                </Text>
+              ) : null}
+
+              <Pressable
+                testID="forgot-password"
+                accessibilityRole="button"
+                onPress={onForgotPassword}
+                style={styles.forgot}
+              >
+                <Text style={styles.link}>Forgot password</Text>
+              </Pressable>
+
+              <Pressable
+                testID="login-button"
+                accessibilityRole="button"
+                onPress={submit}
+                style={styles.button}
+              >
+                <Text style={styles.buttonText}>Log in</Text>
+              </Pressable>
+
+              <View style={styles.signupRow}>
+                <Text style={styles.body}>New here? </Text>
+                <Pressable
+                  testID="create-account-link"
+                  accessibilityRole="button"
+                  onPress={onCreateAccount}
+                >
+                  <Text style={styles.link}>Create account</Text>
+                </Pressable>
+              </View>
+            </View>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </LoginBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.surface,
   },
   keyboard: {
     flex: 1,
@@ -212,6 +221,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     padding: theme.spacing.space200,
+  },
+  // One solid white card on the photo. Solid, not frosted glass: the
+  // research flags glassmorphism as a generic AI look, and a solid card
+  // keeps every field readable at a glance on a busy photo. All text
+  // sits on this card, never on the photo, so contrast is the same
+  // token pairs as the plain screen: text on surface, danger text on
+  // surface, link on surface. The card is a card, so radius-large (8px)
+  // and a 1px border, per DESIGN.md.
+  card: {
+    width: '100%',
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    borderRadius: theme.radius.large,
+    padding: theme.spacing.space200,
+  },
+  spinner: {
+    alignItems: 'center',
+    paddingVertical: theme.spacing.space200,
   },
   logo: {
     width: LOGO_SIZE,

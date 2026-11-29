@@ -1,31 +1,13 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { theme } from '../src/theme';
+import { router } from 'expo-router';
+import SignupForm from '../src/components/SignupForm';
 
-// Placeholder only. The signup screen is the next task; this route
-// exists so the login screen has somewhere to send new users.
-export default function SignupPlaceholder() {
+// Thin route: the screen lives in SignupForm so it can be tested
+// without the router. A correct signup replaces the stack with home.
+export default function Signup() {
   return (
-    <View style={styles.container}>
-      <Text style={styles.heading}>Create account</Text>
-      <Text style={styles.body}>The signup screen is next.</Text>
-    </View>
+    <SignupForm
+      onSignedUp={() => router.replace('/home')}
+      onBackToLogin={() => router.replace('/login')}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: theme.colors.surface,
-    padding: theme.spacing.space200,
-  },
-  heading: {
-    ...theme.typography.screenTitle,
-    color: theme.colors.text,
-  },
-  body: {
-    ...theme.typography.body,
-    color: theme.colors.textSubtle,
-  },
-});
