@@ -142,17 +142,18 @@ export const theme = {
   // Menu" shot the user picked (shot 16023628 by Mater Agency): a
   // floating dark pill bar, not full-width, with a raised circular
   // disc for the active tab that sinks, travels along the top edge
-  // as a blob, and pops up at the new tab. Two deliberate deviations
-  // from DESIGN.md, both user-approved: the bar is near-black on a
-  // light-theme app (the reference colour), and the disc travels with
-  // a springy overshoot, where DESIGN.md bans bounce and elastic
-  // easing in product UI. The disc is brand blue, never the
-  // reference lime: lime is not in our system. Labels sit under the
-  // icons, where the reference has icons only: the user asked for
-  // labels. The bar height includes the labels; the disc is 56 wide
-  // and its centre rests 14 above the bar's top edge, so 14 of it
-  // sits in the cradle dip. The dip is 12 deep when the disc rests
-  // and 6 deep while it travels.
+  // as a blob, and rises at the new tab. One deliberate deviation
+  // from DESIGN.md, user-approved: the bar is near-black on a
+  // light-theme app (the reference colour). The disc travels on a
+  // critically damped spring, so it settles without overshooting:
+  // the user asked for the back-and-forth vibration to go, and
+  // DESIGN.md bans bounce and elastic easing in product UI. The disc
+  // is brand blue, never the reference lime: lime is not in our
+  // system. Labels sit under the icons, where the reference has
+  // icons only: the user asked for labels. The bar height includes
+  // the labels; the disc is 56 wide and its centre rests 14 above
+  // the bar's top edge, so 14 of it sits in the cradle dip. The dip
+  // is 12 deep when the disc rests and 6 deep while it travels.
   tabs: {
     barHeight: 72,
     barMarginHorizontal: 16,
@@ -169,12 +170,48 @@ export const theme = {
     discSize: 56,
     discRestOffset: 14,
     discSink: 24,
+    // Disc spring: critically damped, so the disc moves to the new
+    // tab and rises without overshooting or vibrating back and
+    // forth. Damping ratio = damping / (2 * sqrt(stiffness * mass)),
+    // mass 1 (the Reanimated default): 28 / (2 * sqrt(200)) = 0.99.
+    // The previous values (damping 15, stiffness 170) gave 0.58,
+    // which is underdamped and oscillated visibly through several
+    // back-and-forth cycles before settling.
+    discSpring: { damping: 28, stiffness: 200 },
     dipHalfWidth: 34,
     dipRestDepth: 12,
     dipTravelDepth: 6,
     // Content under the bar needs this much bottom padding so the
     // last row is never hidden behind the floating bar.
     contentBottomPadding: 120,
+  },
+  // Modernised Home values, from the plan the user approved: a big
+  // greeting with a date line and an avatar, a photo hero card for
+  // Plan a trip, and photo trip cards. Two deliberate deviations
+  // from DESIGN.md, user-approved for this screen only: the hero
+  // and trip cards use 16-20px radii instead of the 8px card
+  // radius, and the trip cards carry a soft shadow as well as
+  // their 1px border (DESIGN.md keeps shadows for movable cards
+  // only). Everything else still reads the tokens above.
+  home: {
+    avatarSize: 48,
+    heroCardHeight: 192,
+    heroCardRadius: 20,
+    // Same scrim treatment as the auth screens: the modal blanket
+    // token, so the white label on the photo holds its contrast.
+    heroScrimOpacity: 0.7,
+    tripCardRadius: 16,
+    tripPhotoSize: 96,
+    tripPhotoRadius: 12,
+    // Soft shadow for the trip cards: faint and close, so the
+    // cards lift without looking like a modal.
+    cardShadow: {
+      color: '#000000',
+      opacity: 0.08,
+      radius: 8,
+      offsetY: 2,
+      elevation: 2,
+    },
   },
 } as const;
 

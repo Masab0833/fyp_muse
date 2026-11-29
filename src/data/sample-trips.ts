@@ -13,11 +13,13 @@ export const SAMPLE_TRIPS: SavedTrip[] = [
     places: 'Hunza to Skardu',
     dates: '12-18 Dec 2026',
     safety: 'safe',
+    photo: 'hunza',
   },
   {
     id: 'sample-swat-naran',
     places: 'Swat to Naran',
     dates: '19-24 Dec 2026',
     safety: 'watch',
+    photo: 'saif-ul-malook',
   },
 ];

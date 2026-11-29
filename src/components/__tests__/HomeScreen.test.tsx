@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { View as MockView } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
 import {
   afterEach,
@@ -9,7 +10,25 @@ import {
   jest,
 } from '@jest/globals';
 import { AuthProvider, useAuth } from '../../store/AuthContext';
+import { todayLine } from '../../utils/date';
 import HomeScreen from '../HomeScreen';
+
+// Reanimated is a native animation library: under Jest it is
+// replaced with a plain stand-in, as in TabBar.test.tsx. The
+// stand-in runs the style function once with the shared value as a
+// plain object; the real fade is judged on a phone, not here.
+jest.mock('react-native-reanimated', () => {
+  return {
+    __esModule: true,
+    default: {
+      View: MockView,
+    },
+    useSharedValue: (initial: number) => ({ value: initial }),
+    useAnimatedStyle: (fn: () => object) => fn(),
+    useReducedMotion: () => false,
+    withTiming: (value: number) => value,
+  };
+});
 
 // In this testing-library version fireEvent is async: every call must
 // be awaited, or the state update it triggers has not flushed yet
@@ -67,6 +86,48 @@ describe('HomeScreen', () => {
   it('greets a visitor with Hi there before login', async () => {
     const { getByTestId } = await renderScreen();
     expect(getByTestId('greeting')).toHaveTextContent('Hi there');
+  });
+
+  it('shows the date line and the avatar initials', async () => {
+    const { getByTestId, getByText } = await renderScreen({
+      userId: 'masab',
+    });
+    expect(getByTestId('today-date')).toHaveTextContent(
+      todayLine(new Date()),
+    );
+    // The avatar is hidden from assistive tech (its initials
+    // duplicate the greeting), so the queries opt into hidden
+    // elements, as the icon tests do.
+    expect(
+      getByTestId('avatar', { includeHiddenElements: true }),
+    ).toBeTruthy();
+    expect(getByText('MM', { includeHiddenElements: true })).toBeTruthy();
+  });
+
+  it('shows no initials in the avatar before login', async () => {
+    const { getByTestId, queryByText } = await renderScreen();
+    expect(
+      getByTestId('avatar', { includeHiddenElements: true }),
+    ).toBeTruthy();
+    expect(
+      queryByText('MM', { includeHiddenElements: true }),
+    ).toBeNull();
+  });
+
+  it('shows a photo on each trip card', async () => {
+    const { getByTestId } = await renderScreen({ userId: 'masab' });
+    // The photos are decorative and hidden from assistive tech,
+    // so these queries opt into hidden elements too.
+    expect(
+      getByTestId('trip-photo-sample-hunza-skardu', {
+        includeHiddenElements: true,
+      }),
+    ).toBeTruthy();
+    expect(
+      getByTestId('trip-photo-sample-swat-naran', {
+        includeHiddenElements: true,
+      }),
+    ).toBeTruthy();
   });
 
   it('shows the Plan a trip button and the settings gear', async () => {

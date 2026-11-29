@@ -6,9 +6,16 @@
 // applies, Alert means a Class 2 advisory covers the trip.
 export type TripSafety = 'safe' | 'watch' | 'alert';
 
+// The photo shown on the trip card, keyed by destination: the Hunza
+// Valley photo for Hunza trips, the Saif-ul-Malook photo for Naran
+// trips. Both photos already live in assets/images. A new
+// destination adds a key here and one line in TripCard.
+export type TripPhoto = 'hunza' | 'saif-ul-malook';
+
 export type SavedTrip = {
   id: string;
   places: string;
   dates: string;
   safety: TripSafety;
+  photo: TripPhoto;
 };

@@ -4,6 +4,7 @@ import { fireEvent, render } from '@testing-library/react-native';
 import { describe, expect, it, jest } from '@jest/globals';
 import TabBar from '../TabBar';
 import type { TabBarProps } from '../TabBar';
+import { theme } from '../../theme';
 
 // Reanimated and react-native-svg are native animation libraries:
 // under Jest they are replaced with plain stand-ins. The stand-ins
@@ -120,5 +121,16 @@ describe('TabBar', () => {
       nativeEvent: { layout: { width: 360, height: 72, x: 0, y: 0 } },
     });
     expect(getByTestId('tab-disc')).toBeTruthy();
+  });
+
+  it('uses a critically damped disc spring, so the disc settles without vibrating', () => {
+    // Damping ratio = damping / (2 * sqrt(stiffness * mass)), mass 1
+    // (the Reanimated default). At 0.9 or above the disc cannot
+    // oscillate back and forth past its target; at 1.1 or below it
+    // still settles quickly instead of creeping to a stop.
+    const { damping, stiffness } = theme.tabs.discSpring;
+    const ratio = damping / (2 * Math.sqrt(stiffness));
+    expect(ratio).toBeGreaterThanOrEqual(0.9);
+    expect(ratio).toBeLessThanOrEqual(1.1);
   });
 });

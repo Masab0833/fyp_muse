@@ -18,15 +18,17 @@ import TabBarSlotIcon from './TabBarSlotIcon';
 // picked (shot 16023628 by Mater Agency): a floating dark pill bar
 // with a raised circular disc for the active tab. When the tab
 // changes, the disc sinks down, travels along the top edge of the
-// bar as a small blob, then pops up and expands at the new tab with
-// a springy overshoot. The bar's top edge dips in a smooth cradle
+// bar as a small blob, then rises at the new tab and settles
+// without overshooting. The bar's top edge dips in a smooth cradle
 // under the disc and slides along with it, like the reference's
 // jelly edge. The disc is brand blue, never the reference lime, and
 // labels sit under the icons, where the reference has icons only:
-// the user asked for labels. Two deliberate deviations from
-// DESIGN.md, both user-approved: the bar is near-black on a
-// light-theme app, and the disc travels with a springy overshoot,
-// where DESIGN.md bans bounce and elastic easing in product UI.
+// the user asked for labels. One deliberate deviation from
+// DESIGN.md, user-approved: the bar is near-black on a light-theme
+// app. The disc spring is critically damped (see theme.tabs), so
+// there is no bounce or elastic overshoot: DESIGN.md bans those in
+// product UI, and the user asked for the back-and-forth vibration
+// to go.
 //
 // How it works: the disc's x is a shared value, sprung to the new
 // tab's slot centre on a tab change. How sunk and how settled the
@@ -78,7 +80,7 @@ export default function TabBar({
     } else if (reduceMotion) {
       discX.value = next;
     } else {
-      discX.value = withSpring(next, { damping: 15, stiffness: 170 });
+      discX.value = withSpring(next, theme.tabs.discSpring);
     }
   }, [barWidth, state.index, reduceMotion, discX, targetX]);
 

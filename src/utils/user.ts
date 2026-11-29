@@ -6,3 +6,17 @@ export function firstNameOf(fullName: string): string {
   const first = fullName.trim().split(/\s+/)[0];
   return first === undefined || first === '' ? 'there' : first;
 }
+
+// The initials in the header avatar: the first letters of the first
+// two words, uppercased ("Muhammad Masab" -> "MM"). A single-word
+// name gives one initial, a blank name gives none, so the avatar can
+// show a person icon instead.
+export function initialsOf(fullName: string): string {
+  return fullName
+    .trim()
+    .split(/\s+/)
+    .filter((word) => word !== '')
+    .slice(0, 2)
+    .map((word) => word[0]?.toUpperCase() ?? '')
+    .join('');
+}
