@@ -5,42 +5,34 @@ import type { SavedTrip } from '../types/trip';
 import StatusLozenge from './StatusLozenge';
 import { TRIP_PHOTOS } from './tripPhotos';
 
-// The Home hero: the next trip, featured as a dark conditions card.
-// This is the app's whole promise in one glance: where the trip
-// goes, when, and how safe those dates are. Because the hero shows
-// the next trip, Home does not repeat it as a card below; the list
-// carries the trips after it, so nothing appears twice on screen.
+// The next trip, as a dark display card at the top of Home. This is
+// the app's promise in one glance: where the trip goes, when, and
+// how safe those dates are.
 //
-// With no trip, the hero becomes the call to plan one: the same
-// dark card and photo, a headline instead of a trip. A fresh
-// install still opens on one strong, obvious next step.
-
-type PlanTripHeroProps = {
+// It is deliberately NOT the plan button. It used to carry the whole
+// hero as a tap target labelled "Plan a trip" even when it showed a
+// trip, which made the card's job ambiguous and left "Plan a trip"
+// with no visible control of its own. Now the card shows the trip
+// and opens it (onPress is optional, so a card with nowhere to go
+// never looks tappable); the always-visible plan button lives in
+// HomeScreen above this card.
+//
+// With no trip, the card shows the empty version: same dark surface
+// and photo, a headline instead of a trip, no tap target.
+type NextTripCardProps = {
   trip?: SavedTrip;
-  onPress: () => void;
+  onPress?: () => void;
 };
 
-export default function PlanTripHero({ trip, onPress }: PlanTripHeroProps) {
+export default function NextTripCard({ trip, onPress }: NextTripCardProps) {
   const hasTrip = trip !== undefined;
-  return (
-    <Pressable
-      testID="plan-trip-button"
-      accessibilityRole="button"
-      accessibilityLabel={
-        hasTrip
-          ? `Next trip: ${trip.places}, ${trip.dates}`
-          : 'Plan a trip'
-      }
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.hero,
-        pressed ? styles.heroPressed : null,
-      ]}
-    >
+
+  const content = (
+    <>
       <Image
-        testID={trip !== undefined ? `trip-photo-${trip.id}` : undefined}
+        testID={hasTrip ? `trip-photo-${trip.id}` : undefined}
         source={
-          trip !== undefined
+          hasTrip
             ? TRIP_PHOTOS[trip.photo]
             : require('../../assets/images/login-background.jpg')
         }
@@ -53,11 +45,7 @@ export default function PlanTripHero({ trip, onPress }: PlanTripHeroProps) {
 
       <View style={styles.topRow}>
         {hasTrip ? (
-          <StatusLozenge
-            safety={trip.safety}
-            tone="ink"
-            testID={`trip-safety-${trip.id}`}
-          />
+          <StatusLozenge safety={trip.safety} tone="ink" testID={`trip-safety-${trip.id}`} />
         ) : (
           <View style={styles.eyebrow}>
             <Ionicons
@@ -68,13 +56,15 @@ export default function PlanTripHero({ trip, onPress }: PlanTripHeroProps) {
             <Text style={styles.eyebrowText}>SafeSafar</Text>
           </View>
         )}
-        <View style={styles.chevron}>
-          <Ionicons
-            name="arrow-forward"
-            size={20}
-            color={theme.colors.ink950}
-          />
-        </View>
+        {hasTrip && onPress !== undefined ? (
+          <View style={styles.chevron}>
+            <Ionicons
+              name="arrow-forward"
+              size={20}
+              color={theme.colors.ink950}
+            />
+          </View>
+        ) : null}
       </View>
 
       <View style={styles.bottom}>
@@ -82,7 +72,7 @@ export default function PlanTripHero({ trip, onPress }: PlanTripHeroProps) {
           {hasTrip ? 'Next trip' : 'Nothing planned yet'}
         </Text>
         <Text style={styles.title} numberOfLines={2}>
-          {hasTrip ? trip.places : 'Plan a trip'}
+          {hasTrip ? trip.places : 'Your next trip starts here'}
         </Text>
         <Text style={styles.meta}>
           {hasTrip
@@ -93,16 +83,38 @@ export default function PlanTripHero({ trip, onPress }: PlanTripHeroProps) {
           <Text style={styles.sampleNote}>Safety checks are sample data</Text>
         ) : null}
       </View>
+    </>
+  );
+
+  if (!hasTrip || onPress === undefined) {
+    return (
+      <View testID="next-trip-card" style={styles.card}>
+        {content}
+      </View>
+    );
+  }
+
+  return (
+    <Pressable
+      testID="next-trip-card"
+      accessibilityRole="button"
+      accessibilityLabel={`Next trip: ${trip.places}, ${trip.dates}`}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.card,
+        pressed ? styles.cardPressed : null,
+      ]}
+    >
+      {content}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: {
+  card: {
     height: theme.home.heroHeight,
     borderRadius: theme.radius.surface,
     overflow: 'hidden',
-    marginBottom: theme.spacing.space400,
     backgroundColor: theme.colors.ink950,
     shadowColor: theme.elevation.overlay.color,
     shadowOpacity: theme.elevation.overlay.opacity,
@@ -110,7 +122,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: theme.elevation.overlay.offsetY },
     elevation: theme.elevation.overlay.elevation,
   },
-  heroPressed: {
+  cardPressed: {
     transform: [{ scale: 0.985 }],
   },
   photo: {
@@ -144,8 +156,6 @@ const styles = StyleSheet.create({
     lineHeight: theme.typography.caption.lineHeight,
     color: theme.colors.onInk,
   },
-  // The action disc: white on the dark photo, so the next step is
-  // unmissable and the arrow reads at a glance.
   chevron: {
     width: 40,
     height: 40,
