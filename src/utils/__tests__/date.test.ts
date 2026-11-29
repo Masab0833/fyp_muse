@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import {
+  addDaysIso,
   daysInMonth,
   firstWeekdayOfMonth,
   formatDateRange,
@@ -113,5 +114,16 @@ describe('formatShortDate and formatDateRange', () => {
     expect(formatDateRange('2026-12-12', '2026-12-16')).toBe(
       '12 Dec 2026 – 16 Dec 2026',
     );
+  });
+});
+
+describe('addDaysIso', () => {
+  it('adds days across a month boundary', () => {
+    expect(addDaysIso('2026-11-29', 3)).toBe('2026-12-02');
+    expect(addDaysIso('2026-12-31', 1)).toBe('2027-01-01');
+  });
+
+  it('adds zero days and returns the same date', () => {
+    expect(addDaysIso('2026-12-12', 0)).toBe('2026-12-12');
   });
 });

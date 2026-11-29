@@ -1,33 +1,81 @@
-import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
+// The plan screen: the trip page from Flow 2. It answers one
+// question before anything else, is my trip safe right now, then
+// shows the trip day by day.
+//
+// The top keeps the summary from the wizard landing (photo hero,
+// cost strip, details card), then the safety banner, then the
+// timeline or the route map, then the budget bar. The day-by-day
+// plan is derived from the wizard answers by deriveItinerary:
+// days split across the picked places, one mid-band hotel per
+// stop, real drive times between stops. Tapping a stop opens its
+// detail screen. The answers arrive as one router param; a
+// missing or corrupt param shows a designed empty state instead
+// of a crash, so opening this route on its own is safe.
+//
+// The stops are a FlatList with stable ids, per AGENTS.md. The
+// header holds everything above the timeline; the footer holds
+// the budget bar and the way home.
+import { useCallback, useMemo, useState } from 'react';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../src/theme';
 import { DESTINATIONS } from '../src/data/destinations';
-import { formatDateRange, tripDays } from '../src/utils/date';
-import { formatPkr, perDayPkr } from '../src/utils/budget';
+import { todayLine, toIsoDate } from '../src/utils/date';
+import { deriveItinerary } from '../src/utils/itinerary';
+import { bannerSummary } from '../src/utils/safety';
 import {
-  interestLabel,
   parseTripSetupAnswers,
-  repairPriorityLabel,
+  tripSetupAnswersToParam,
 } from '../src/utils/trip-setup';
+import type { ItineraryStop } from '../src/types/itinerary';
+import BudgetBar from '../src/components/BudgetBar';
 import EmptyState from '../src/components/EmptyState';
-import PlanSummaryRow from '../src/components/PlanSummaryRow';
+import PlanSummary from '../src/components/PlanSummary';
 import PrimaryButton from '../src/components/PrimaryButton';
+import RouteMap from '../src/components/RouteMap';
+import SafetyBanner from '../src/components/SafetyBanner';
+import SectionHeading from '../src/components/SectionHeading';
+import TimelineStopCard from '../src/components/TimelineStopCard';
+import ViewToggle from '../src/components/ViewToggle';
+import type { PlanView } from '../src/components/ViewToggle';
 
-// The plan summary: where the wizard lands after its loading
-// screen. It is a summary, not the itinerary screen: no day-by-day
-// plan, no map, no advisories. The answers arrive as one router
-// param; a missing or corrupt param shows a designed empty state
-// instead of a crash, so opening this route on its own is safe.
-//
-// Layout: the destination photo carries the trip's headline, a
-// cream cost strip under it states the total and the per-day
-// figure, then one details card holds the rest as labelled rows.
-// The cost is the largest number on the screen because it is the
-// answer users check first after a wizard.
 export default function Plan() {
   const params = useLocalSearchParams();
   const answers = parseTripSetupAnswers(params.answers);
+  const [view, setView] = useState<PlanView>('timeline');
+
+  const now = useMemo(() => new Date(), []);
+  const todayIso = toIsoDate(now);
+
+  const plan = useMemo(
+    () => (answers !== null ? deriveItinerary(answers, todayIso) : null),
+    [answers, todayIso],
+  );
+
+  const openStop = useCallback(
+    (stop: ItineraryStop) => {
+      if (answers === null) {
+        return;
+      }
+      router.push({
+        pathname: '/stop-detail',
+        params: {
+          answers: tripSetupAnswersToParam(answers),
+          stop: String(stop.index),
+        },
+      });
+    },
+    [answers],
+  );
+
+  const renderStop = useCallback(
+    ({ item, index }: { item: ItineraryStop; index: number }) => (
+      <TimelineStopCard stop={item} index={index} onPress={openStop} />
+    ),
+    [openStop],
+  );
 
   if (answers === null) {
     return (
@@ -44,128 +92,99 @@ export default function Plan() {
     );
   }
 
-  const destinations = answers.places
-    .map((id) => DESTINATIONS.find((destination) => destination.id === id))
-    .filter((destination) => destination !== undefined);
-  const placeNames = destinations.map((destination) => destination.name);
-  const interestNames = answers.interests.map(interestLabel);
-  const perDay =
-    answers.startDate !== null && answers.endDate !== null
-      ? perDayPkr(answers.budgetPkr, answers.startDate, answers.endDate)
-      : null;
-  const days =
-    answers.startDate !== null && answers.endDate !== null
-      ? tripDays(answers.startDate, answers.endDate)
-      : null;
+  // Dates are required by the wizard, but the route guard allows
+  // them to be missing: without dates there is no timeline to
+  // split, so the screen shows the summary and says so, instead
+  // of a banner claiming the trip is clear.
+  if (plan === null) {
+    return (
+      <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+        <View style={styles.fallback}>
+          <PlanSummary answers={answers} />
+          <Text style={styles.fallbackNote}>
+            Pick dates to see your day-by-day plan.
+          </Text>
+          <PrimaryButton
+            testID="plan-home-button"
+            label="Back to Home"
+            accessibilityLabel="Back to Home"
+            onPress={() => router.replace('/home')}
+          />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  const summary = bannerSummary(plan.stops);
+  const stops = plan.stops;
+  const droppedNames = plan.droppedPlaces
+    .map((id) => DESTINATIONS.find((item) => item.id === id)?.name ?? id)
+    .filter((name) => name.length > 0);
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
-      >
-        <View style={styles.hero}>
-          <Image
-            source={require('../assets/images/login-background.jpg')}
-            resizeMode="cover"
-            style={styles.heroPhoto}
-            importantForAccessibility="no"
-            accessibilityElementsHidden
-          />
-          <View style={styles.heroScrim} />
-          <View style={styles.heroText}>
-            <Text style={styles.heroKicker}>Your trip</Text>
-            <Text testID="plan-heading" style={styles.heroTitle}>
-              {placeNames.length > 0 ? placeNames.join(' and ') : 'Your trip'}
-            </Text>
-            {answers.city !== null ? (
-              <Text testID="plan-summary-city" style={styles.heroMeta}>
-                {`From ${answers.city}`}
-              </Text>
-            ) : null}
-          </View>
-        </View>
-
-        <View style={styles.costStrip}>
-          <View style={styles.costBlock}>
-            <Text style={styles.costLabel}>Total budget</Text>
-            <Text testID="plan-summary-budget" style={styles.costValue}>
-              {`PKR ${formatPkr(answers.budgetPkr)}`}
-            </Text>
-            {perDay !== null ? (
-              <Text style={styles.costSub}>
-                {`About PKR ${formatPkr(perDay)} per day`}
-              </Text>
-            ) : null}
-          </View>
-          {days !== null ? (
-            <View style={styles.daysBlock}>
-              <Text style={styles.daysValue}>{days}</Text>
-              <Text style={styles.costLabel}>
-                {days === 1 ? 'day' : 'days'}
+      <FlatList
+        data={view === 'timeline' ? stops : []}
+        keyExtractor={(stop) => stop.id}
+        renderItem={renderStop}
+        contentContainerStyle={styles.listContent}
+        ItemSeparatorComponent={() => <View style={styles.stopGap} />}
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <PlanSummary answers={answers} />
+            <View style={styles.bannerWrap}>
+              <SafetyBanner summary={summary} testID="safety-banner" />
+              <Text style={styles.freshness}>
+                {`Mock advisories checked ${todayLine(now)}. Demo data, not real NDMA advisories.`}
               </Text>
             </View>
-          ) : null}
-        </View>
-
-        <View style={styles.card}>
-          {answers.startDate !== null && answers.endDate !== null ? (
-            <PlanSummaryRow
-              icon="calendar-outline"
-              label="Dates"
-              value={formatDateRange(answers.startDate, answers.endDate)}
-              valueTestID="plan-summary-dates"
+            <ViewToggle view={view} onChange={setView} />
+            <View style={styles.sectionWrap}>
+              <SectionHeading
+                title={view === 'timeline' ? 'Day by day' : 'Your route'}
+                testID="plan-section-heading"
+              />
+              {droppedNames.length > 0 ? (
+                <View style={styles.droppedNote}>
+                  <Ionicons
+                    name="information-circle-outline"
+                    size={18}
+                    color={theme.colors.information.icon}
+                  />
+                  <Text style={styles.droppedText}>
+                    {`Your trip is short for ${plan.stops.length + droppedNames.length} places, so ${droppedNames.join(', ')} did not fit. Add more days to see them all.`}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+          </View>
+        }
+        ListEmptyComponent={
+          view === 'map' ? (
+            <RouteMap origin={answers.city} stops={stops} testID="route-map" />
+          ) : (
+            <Text style={styles.noStops}>
+              No places picked yet. Go back and pick where to go.
+            </Text>
+          )
+        }
+        ListFooterComponent={
+          <View style={styles.footer}>
+            <BudgetBar
+              totalLowPkr={plan.totalLowPkr}
+              totalHighPkr={plan.totalHighPkr}
+              budgetPkr={answers.budgetPkr}
+              testID="budget-bar"
             />
-          ) : null}
-          {placeNames.length > 0 ? (
-            <PlanSummaryRow
-              icon="location-outline"
-              label="Places"
-              value={placeNames.join(', ')}
-              valueTestID="plan-summary-places"
+            <PrimaryButton
+              testID="plan-home-button"
+              label="Back to Home"
+              accessibilityLabel="Back to Home"
+              onPress={() => router.replace('/home')}
             />
-          ) : null}
-          {interestNames.length > 0 ? (
-            <PlanSummaryRow
-              icon="heart-outline"
-              label="Interests"
-              value={interestNames.join(', ')}
-              valueTestID="plan-summary-interests"
-            />
-          ) : null}
-          <PlanSummaryRow
-            icon="people-outline"
-            label="Group"
-            value={
-              answers.travelers === 1
-                ? '1 traveler'
-                : `${answers.travelers} travelers`
-            }
-            valueTestID="plan-summary-travelers"
-          />
-          {answers.priority !== null ? (
-            <PlanSummaryRow
-              icon="shield-checkmark-outline"
-              label="If roads close"
-              value={repairPriorityLabel(answers.priority)}
-              valueTestID="plan-summary-priority"
-              isLast
-            />
-          ) : null}
-        </View>
-
-        <Text style={styles.note}>
-          Your day-by-day plan comes next. We will check the roads before
-          each day.
-        </Text>
-
-        <PrimaryButton
-          testID="plan-home-button"
-          label="Back to Home"
-          accessibilityLabel="Back to Home"
-          onPress={() => router.replace('/home')}
-        />
-      </ScrollView>
+          </View>
+        }
+      />
     </SafeAreaView>
   );
 }
@@ -175,112 +194,63 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: theme.colors.canvas,
   },
-  scroll: {
-    flex: 1,
-  },
-  scrollContent: {
+  listContent: {
     paddingHorizontal: theme.home.screenMargin,
     paddingTop: theme.spacing.space100,
     paddingBottom: theme.spacing.space400,
   },
-  hero: {
-    height: 220,
-    borderRadius: theme.radius.surface,
-    overflow: 'hidden',
-    backgroundColor: theme.colors.surfaceSunken,
-    justifyContent: 'flex-end',
-  },
-  heroPhoto: {
-    ...StyleSheet.absoluteFill,
-  },
-  // The only place a wash is used: white text on a photo needs a
-  // predictable value underneath it. The wash is on the photo, never
-  // on a UI surface.
-  heroScrim: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: theme.colors.blanket,
-    opacity: 0.42,
-  },
-  heroText: {
-    padding: theme.spacing.space300,
-  },
-  heroKicker: {
-    ...theme.typography.caption,
-    fontWeight: '600',
-    color: theme.colors.textInverse,
-    marginBottom: theme.spacing.space050,
-  },
-  heroTitle: {
-    ...theme.typography.sectionTitle,
-    color: theme.colors.textInverse,
-  },
-  heroMeta: {
-    ...theme.typography.secondary,
-    color: theme.colors.textInverse,
-    marginTop: theme.spacing.space050,
-  },
-  // The cost strip: cream, inset in the paper page, sitting between
-  // the photo and the details card as the answer to "what will this
-  // cost me".
-  costStrip: {
-    flexDirection: 'row',
-    alignItems: 'center',
+  header: {
     gap: theme.spacing.space200,
-    backgroundColor: theme.colors.surface,
-    borderRadius: theme.radius.surface,
-    padding: theme.spacing.space300,
-    marginTop: theme.spacing.space200,
-    shadowColor: theme.elevation.card.color,
-    shadowOpacity: theme.elevation.card.opacity,
-    shadowRadius: theme.elevation.card.radius,
-    shadowOffset: { width: 0, height: theme.elevation.card.offsetY },
-    elevation: theme.elevation.card.elevation,
   },
-  costBlock: {
-    flex: 1,
+  bannerWrap: {
+    gap: theme.spacing.space100,
   },
-  costLabel: {
+  // The freshness line: when the advisories were last checked.
+  // The data is mock for now, and the line says so in plain
+  // words, so a demo check is never mistaken for a real one.
+  freshness: {
     ...theme.typography.caption,
-    fontWeight: '600',
     color: theme.colors.textSubtle,
+  },
+  sectionWrap: {
     marginBottom: theme.spacing.space050,
   },
-  costValue: {
-    ...theme.typography.metricLarge,
-    color: theme.colors.text,
-  },
-  costSub: {
-    ...theme.typography.bodySmall,
-    color: theme.colors.textSubtle,
-    marginTop: theme.spacing.space050,
-  },
-  daysBlock: {
-    alignItems: 'center',
-    paddingLeft: theme.spacing.space200,
-    borderLeftWidth: 1,
-    borderLeftColor: theme.colors.hairline,
-    minWidth: 88,
-  },
-  daysValue: {
-    ...theme.typography.metricLarge,
-    color: theme.colors.text,
-  },
-  card: {
-    backgroundColor: theme.colors.surface,
+  droppedNote: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: theme.spacing.space100,
+    backgroundColor: theme.colors.information.background,
     borderRadius: theme.radius.surface,
-    paddingHorizontal: theme.home.screenMargin,
-    paddingVertical: theme.spacing.space050,
-    marginTop: theme.spacing.space200,
-    shadowColor: theme.elevation.card.color,
-    shadowOpacity: theme.elevation.card.opacity,
-    shadowRadius: theme.elevation.card.radius,
-    shadowOffset: { width: 0, height: theme.elevation.card.offsetY },
-    elevation: theme.elevation.card.elevation,
+    padding: theme.spacing.space200,
+    marginTop: theme.spacing.space100,
   },
-  note: {
+  droppedText: {
+    ...theme.typography.bodySmall,
+    color: theme.colors.text,
+    flex: 1,
+    flexShrink: 1,
+  },
+  stopGap: {
+    height: theme.spacing.space200,
+  },
+  noStops: {
     ...theme.typography.bodySmall,
     color: theme.colors.textSubtle,
-    marginTop: theme.spacing.space300,
-    marginBottom: theme.spacing.space200,
+    marginTop: theme.spacing.space200,
+  },
+  footer: {
+    gap: theme.spacing.space200,
+    marginTop: theme.spacing.space400,
+  },
+  fallback: {
+    flex: 1,
+    paddingHorizontal: theme.home.screenMargin,
+    paddingTop: theme.spacing.space100,
+    paddingBottom: theme.spacing.space400,
+    gap: theme.spacing.space200,
+  },
+  fallbackNote: {
+    ...theme.typography.bodySmall,
+    color: theme.colors.textSubtle,
   },
 });

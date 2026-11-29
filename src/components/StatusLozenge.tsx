@@ -8,29 +8,44 @@ import type { TripSafety } from '../types/trip';
 // colour alone: a role icon, the word, and a soft fill. This is one
 // of the two places vivid colour is allowed, and it means exactly
 // one thing: how safe the trip is for its dates.
-export const SAFETY_WORD: Record<TripSafety, string> = {
+//
+// 'nodata' is the grey state from the planner rules spec: the trip
+// dates fall outside the advisory window, so the stop is never
+// shown green. It is a plan-screen state, not a Home trip state,
+// so TripSafety itself is unchanged and the lozenge simply accepts
+// the extra value.
+export const SAFETY_WORD: Record<TripSafety | 'nodata', string> = {
   safe: 'Safe',
   watch: 'Watch',
   alert: 'Alert',
+  nodata: 'No data yet',
 };
 
 const SAFETY_ROLE = {
   safe: theme.colors.success,
   watch: theme.colors.warning,
   alert: theme.colors.danger,
+  // Grey on purpose: no advisory data is a neutral fact, not a
+  // warning, and it must never read as green.
+  nodata: {
+    background: theme.colors.muted,
+    textBolder: theme.colors.textSubtle,
+    icon: theme.colors.textMuted,
+  },
 } as const;
 
 const SAFETY_ICON: Record<
-  TripSafety,
-  'checkmark-circle' | 'alert-circle' | 'warning'
+  TripSafety | 'nodata',
+  'checkmark-circle' | 'alert-circle' | 'warning' | 'help-circle'
 > = {
   safe: 'checkmark-circle',
   watch: 'alert-circle',
   alert: 'warning',
+  nodata: 'help-circle',
 };
 
 type StatusLozengeProps = {
-  safety: TripSafety;
+  safety: TripSafety | 'nodata';
   // On a photo the tint would sit on an unpredictable background, so
   // the photo variant uses a frosted white pill with the role icon
   // in colour and the word in dark text.

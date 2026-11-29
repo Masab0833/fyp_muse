@@ -97,6 +97,14 @@ export function tripDays(startIso: string, endIso: string): number {
   return Math.round(diff / 86_400_000) + 1;
 }
 
+// The ISO date a number of days after the given one, built from
+// local date parts so the day never shifts with the timezone.
+export function addDaysIso(iso: string, days: number): string {
+  const date = parseIsoDate(iso);
+  date.setDate(date.getDate() + days);
+  return toIsoDate(date);
+}
+
 export type DateRangeSelection = {
   startDate: string | null;
   endDate: string | null;

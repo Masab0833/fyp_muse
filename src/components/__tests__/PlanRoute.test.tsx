@@ -1,3 +1,4 @@
+import { View as MockView } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
 import {
   afterEach,
@@ -9,8 +10,30 @@ import {
 } from '@jest/globals';
 import { router, useLocalSearchParams } from 'expo-router';
 import { tripSetupAnswersToParam } from '../../utils/trip-setup';
+import { addDaysIso, toIsoDate } from '../../utils/date';
 import type { TripSetupAnswers } from '../../types/trip-setup';
 import PlanRoute from '../../../app/plan';
+
+// Reanimated is a native animation library: under Jest it is
+// replaced with a plain stand-in, as in HomeScreen.test.tsx. The
+// stand-in runs the style function once with the shared value as
+// a plain object; the real stagger is judged on a phone, not here.
+jest.mock('react-native-reanimated', () => {
+  return {
+    __esModule: true,
+    default: {
+      View: MockView,
+    },
+    useSharedValue: (initial: number) => ({ value: initial }),
+    useAnimatedStyle: (fn: () => object) => fn(),
+    useReducedMotion: () => false,
+    withTiming: (value: number) => value,
+    // The staggered row entrance delays its timing. The stand-in
+    // applies the delay immediately, so every row renders visible
+    // and the assertions below still test content, not timing.
+    withDelay: (_delay: number, animation: unknown) => animation,
+  };
+});
 
 // The router is mocked with fresh jest functions created inside
 // the factory: the factory cannot reference variables from this
@@ -33,9 +56,26 @@ const ANSWERS: TripSetupAnswers = {
   priority: 'cheap',
 };
 
+// Dates near today, so the trip sits inside the 14-day advisory
+// window whatever day the tests run: a December trip is past the
+// window and shows the grey "No advisory data yet" state, while
+// these dates show the real green and yellow states.
+function nearTodayAnswers(
+  overrides: Partial<TripSetupAnswers>,
+): TripSetupAnswers {
+  const todayIso = toIsoDate(new Date());
+  return {
+    ...ANSWERS,
+    startDate: addDaysIso(todayIso, 2),
+    endDate: addDaysIso(todayIso, 4),
+    ...overrides,
+  };
+}
+
 describe('plan placeholder', () => {
   beforeEach(() => {
     jest.mocked(router.replace).mockClear();
+    jest.mocked(router.push).mockClear();
   });
 
   afterEach(() => {
@@ -48,12 +88,12 @@ describe('plan placeholder', () => {
       .mockReturnValue({ answers: tripSetupAnswersToParam(ANSWERS) });
     const { getByTestId, getByText } = await render(<PlanRoute />);
     // The hero names the trip by its places and says where you
-    // start; the length moves to the cost strip as its own metric.
+    // start; the length sits in the cost strip as its own line.
     expect(getByTestId('plan-heading')).toHaveTextContent('Hunza and Skardu');
     expect(getByTestId('plan-summary-city')).toHaveTextContent(
       'From Islamabad',
     );
-    expect(getByText('5')).toBeTruthy();
+    expect(getByText('5 days')).toBeTruthy();
     expect(getByTestId('plan-summary-dates')).toHaveTextContent(
       '12 Dec 2026 – 16 Dec 2026',
     );
@@ -110,5 +150,177 @@ describe('plan placeholder', () => {
     });
     const { getByText } = await render(<PlanRoute />);
     expect(getByText('No trip planned yet')).toBeTruthy();
+  });
+});
+
+describe('plan safety banner', () => {
+  beforeEach(() => {
+    jest.mocked(router.replace).mockClear();
+    jest.mocked(router.push).mockClear();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('shows no advisory data yet for December dates past the window', async () => {
+    jest
+      .mocked(useLocalSearchParams)
+      .mockReturnValue({ answers: tripSetupAnswersToParam(ANSWERS) });
+    const { getByTestId, getByText } = await render(<PlanRoute />);
+    expect(getByTestId('safety-banner-title')).toHaveTextContent(
+      'No advisory data yet',
+    );
+    expect(
+      getByText('Some of your dates are beyond the advisory window. Check again closer to your trip.'),
+    ).toBeTruthy();
+    // The freshness line says the advisories are mock data.
+    expect(getByText(/Mock advisories checked/)).toBeTruthy();
+    expect(getByText(/Demo data, not real NDMA advisories/)).toBeTruthy();
+  });
+
+  it('shows all stops clear for a trip inside the window', async () => {
+    const near = nearTodayAnswers({ places: ['hunza'] });
+    jest
+      .mocked(useLocalSearchParams)
+      .mockReturnValue({ answers: tripSetupAnswersToParam(near) });
+    const { getByTestId } = await render(<PlanRoute />);
+    expect(getByTestId('safety-banner-title')).toHaveTextContent(
+      'All stops clear',
+    );
+  });
+
+  it('shows one stop needs attention for the Naran rain advisory', async () => {
+    const near = nearTodayAnswers({ places: ['naran'] });
+    jest
+      .mocked(useLocalSearchParams)
+      .mockReturnValue({ answers: tripSetupAnswersToParam(near) });
+    const { getByTestId, getByText } = await render(<PlanRoute />);
+    expect(getByTestId('safety-banner-title')).toHaveTextContent(
+      '1 stop needs attention',
+    );
+    expect(
+      getByText('Heavy rain expected near Naran. Your plan is still fine.'),
+    ).toBeTruthy();
+  });
+});
+
+describe('plan timeline', () => {
+  beforeEach(() => {
+    jest.mocked(router.replace).mockClear();
+    jest.mocked(router.push).mockClear();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('shows a stop card per place with hotel, drive and day cost', async () => {
+    jest
+      .mocked(useLocalSearchParams)
+      .mockReturnValue({ answers: tripSetupAnswersToParam(ANSWERS) });
+    const { getByTestId, getByText, getAllByText } = await render(
+      <PlanRoute />,
+    );
+    expect(getByTestId('timeline-stop-hunza')).toBeTruthy();
+    expect(getByTestId('timeline-stop-skardu')).toBeTruthy();
+    expect(getByText("Eagle's Nest Hotel")).toBeTruthy();
+    expect(getByText('Concordia Motel Baltistan')).toBeTruthy();
+    expect(
+      getByText('15 hr drive · 620 km from Islamabad'),
+    ).toBeTruthy();
+    expect(getByText('7.5 hr drive · 295 km from Hunza')).toBeTruthy();
+    expect(getByText('PKR 16,000–25,500 a day')).toBeTruthy();
+    expect(getByText('PKR 13,500–19,250 a day')).toBeTruthy();
+    // Both December stops are past the advisory window, so both
+    // dots are grey, never green.
+    expect(getAllByText('No data yet')).toHaveLength(2);
+    expect(getAllByText('Plan B ready')).toHaveLength(2);
+  });
+
+  it('tapping a stop opens its detail screen', async () => {
+    jest
+      .mocked(useLocalSearchParams)
+      .mockReturnValue({ answers: tripSetupAnswersToParam(ANSWERS) });
+    const { getByTestId } = await render(<PlanRoute />);
+    await fireEvent.press(getByTestId('timeline-stop-skardu'));
+    expect(jest.mocked(router.push)).toHaveBeenCalledWith({
+      pathname: '/stop-detail',
+      params: { answers: tripSetupAnswersToParam(ANSWERS), stop: '1' },
+    });
+  });
+
+  it('the map toggle shows the route with pins joined by the legs', async () => {
+    jest
+      .mocked(useLocalSearchParams)
+      .mockReturnValue({ answers: tripSetupAnswersToParam(ANSWERS) });
+    const { getByTestId, getByText, queryByTestId } = await render(
+      <PlanRoute />,
+    );
+    await fireEvent.press(getByTestId('view-toggle-map'));
+    expect(getByTestId('route-map')).toBeTruthy();
+    expect(getByText('Start in Islamabad')).toBeTruthy();
+    expect(getByTestId('route-pin-hunza')).toBeTruthy();
+    expect(getByTestId('route-pin-skardu')).toBeTruthy();
+    expect(
+      getByText('15 hr drive · 620 km from Islamabad'),
+    ).toBeTruthy();
+    // Toggling back shows the timeline again.
+    await fireEvent.press(getByTestId('view-toggle-timeline'));
+    expect(queryByTestId('route-map')).toBeNull();
+    expect(getByTestId('timeline-stop-hunza')).toBeTruthy();
+  });
+
+  it('says which places did not fit a short trip', async () => {
+    const short = {
+      ...ANSWERS,
+      startDate: '2026-12-12',
+      endDate: '2026-12-12',
+      places: ['hunza', 'skardu', 'gilgit'] as TripSetupAnswers['places'],
+    };
+    jest
+      .mocked(useLocalSearchParams)
+      .mockReturnValue({ answers: tripSetupAnswersToParam(short) });
+    const { getByTestId, getByText } = await render(<PlanRoute />);
+    expect(getByTestId('timeline-stop-hunza')).toBeTruthy();
+    expect(
+      getByText(
+        'Your trip is short for 3 places, so Skardu, Gilgit did not fit. Add more days to see them all.',
+      ),
+    ).toBeTruthy();
+  });
+
+  it('without dates it says the day-by-day plan needs dates', async () => {
+    const noDates = { ...ANSWERS, startDate: null, endDate: null };
+    jest
+      .mocked(useLocalSearchParams)
+      .mockReturnValue({ answers: tripSetupAnswersToParam(noDates) });
+    const { getByText } = await render(<PlanRoute />);
+    expect(
+      getByText('Pick dates to see your day-by-day plan.'),
+    ).toBeTruthy();
+  });
+});
+
+describe('plan budget bar', () => {
+  beforeEach(() => {
+    jest.mocked(router.replace).mockClear();
+    jest.mocked(router.push).mockClear();
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('shows the trip total range against the budget', async () => {
+    jest
+      .mocked(useLocalSearchParams)
+      .mockReturnValue({ answers: tripSetupAnswersToParam(ANSWERS) });
+    const { getByTestId } = await render(<PlanRoute />);
+    expect(getByTestId('budget-total')).toHaveTextContent(
+      'PKR 75,000–115,000',
+    );
+    // The low end alone is past the 60,000 budget.
+    expect(getByTestId('budget-verdict')).toHaveTextContent('Over budget');
   });
 });

@@ -5,10 +5,7 @@ Green terraced slopes and scattered houses below blue ridges.
 
 Photographer: Chuadharyfahad
 Source page: https://commons.wikimedia.org/wiki/File:Murree_.jpg
-Licence: freely licensed on Wikimedia Commons (own work). The exact
-CC version is not recorded here: the licence badge on the file page
-did not come through in the text read, so check the source page
-before the app is published.
+Licence: CC BY-SA 3.0 (own work on Wikimedia Commons, confirmed from the file page metadata on 2026-11-29).
 
 Note: the first Murree photo found (Murree Pak.jpg by Wishanjum)
 was genuine but mostly grey fog, so this clearer one was used

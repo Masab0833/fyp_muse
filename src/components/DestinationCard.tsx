@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../theme';
 import type { Destination } from '../data/destinations';
 import type { DestinationId } from '../types/trip-setup';
+import { DESTINATION_PHOTOS } from './destinationPhotos';
 
 // One destination card on setup step 3: a photo on top under the
 // standard ink wash, the name and a "From PKR X a day" line under
@@ -12,25 +13,8 @@ import type { DestinationId } from '../types/trip-setup';
 // 2px brand border and an ink check disc on the photo, plus the
 // selected state for assistive tech, so selection is never colour
 // alone. The photo is decorative: the name carries the same
-// information.
-
-// The photos already live in assets/images: the Hunza Valley photo
-// is the login background, the Saiful Muluk photo is the signup
-// background, and the other seven were sourced for this screen
-// from Wikimedia Commons (see the destination-*.md notes next to
-// them). Static requires must be literal, so the map holds them,
-// keyed by destination id.
-const DESTINATION_PHOTOS: Record<DestinationId, number> = {
-  hunza: require('../../assets/images/login-background.jpg'),
-  skardu: require('../../assets/images/destination-skardu.jpg'),
-  gilgit: require('../../assets/images/destination-gilgit.jpg'),
-  naran: require('../../assets/images/signup-background.jpg'),
-  swat: require('../../assets/images/destination-swat.jpg'),
-  murree: require('../../assets/images/destination-murree.jpg'),
-  chitral: require('../../assets/images/destination-chitral.jpg'),
-  dir: require('../../assets/images/destination-dir.jpg'),
-  neelum: require('../../assets/images/destination-neelum.jpg'),
-};
+// information. The photos live in destinationPhotos.ts, shared
+// with the plan stop cards and the stop detail screen.
 
 type DestinationCardProps = {
   destination: Destination;
