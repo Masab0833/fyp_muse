@@ -371,10 +371,10 @@ structure**.
 | --- | --- |
 | Pure white page | `canvas` is `#FFFFFF`, not beige |
 | Cool neutral greys | Cool greys (`#F4F4F6`, `#EDEDF0`). A warm grey next to blue looks dingy |
-| Accent is **solid** on the one active thing | Picked chips, priority cards and the first quick action are solid brand with white text |
+| Accent is **solid** on the one active thing | Picked chips and priority cards are solid brand with white text |
 | Almost no shadow; space separates blocks | `elevation.card` is 0.04 opacity. Separation is whitespace first |
 | 20pt screen margins | `home.screenMargin` is 20 |
-| Pill field, circular quick actions, wide photo card | `QuickActions` row, pill field, 200pt photo card |
+| Pill field, wide photo card | Pill field, 200pt photo card |
 | Big tight headline, small everything else | `display` 32/700 tracking -1, body 17, captions 12 |
 
 The most damaging specific mistake in the previous pass was using a
@@ -411,7 +411,7 @@ app, and it sits on top of the content rather than inside it.
 - **Shadow is whisper-quiet.** Cards lift at 0.04 opacity. If a layout
   needs a border or a shadow to tell two blocks apart, the spacing is
   wrong, not the shadow.
-- One saturated shadow, under the primary quick action and button.
+- One saturated shadow, under the primary button.
 
 ### Type
 
@@ -424,9 +424,13 @@ everything.
 
 ### Components
 
-- **QuickActions:** a row of circular shortcuts under the greeting.
-  First is solid brand, the rest quiet grey, each labelled underneath.
-  Every shortcut goes somewhere real; nothing links to an unbuilt screen.
+- **Home has one action, and it is not a circle.** My trips, Alerts
+  and Settings are in the tab bar, so Home does not repeat them. An
+  earlier revision put four shortcut circles under the greeting and an
+  account and settings icon in the header; both were removed as
+  duplicates of the tab bar. Planning a trip lives in the section row
+  as a quiet "Plan a new trip" link, which keeps it in sight without
+  adding another block to the page.
 - **NextTripCard:** a 200pt photo card. Safety lozenge in the corner,
   name and dates on a wash at the bottom. The photo is the card.
 - **Primary button:** brand pill, white label, brand shadow, pressed

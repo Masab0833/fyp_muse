@@ -1,7 +1,6 @@
 import { useCallback, useEffect } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -14,25 +13,26 @@ import { theme } from '../theme';
 import type { SavedTrip } from '../types/trip';
 import { SAMPLE_TRIPS } from '../data/sample-trips';
 import { todayLine } from '../utils/date';
-import { firstNameOf, initialsOf } from '../utils/user';
+import { firstNameOf } from '../utils/user';
 import EmptyState from './EmptyState';
 import NextTripCard from './NextTripCard';
-import QuickActions from './QuickActions';
 import SectionHeading from './SectionHeading';
 import TripCard from './TripCard';
 
 // The Home screen: the first thing a user sees after logging in.
 //
-// The layout follows the grammar of the reference travel apps the
-// user pointed at: greeting and avatar, a row of circular shortcut
-// buttons, then the next trip as a large photo card, then the other
-// trips. Big type leads, everything else is small, and the space
-// between blocks does the separating rather than borders or heavy
-// shadows.
+// Home is deliberately short. It holds the date, the greeting, the
+// next trip and the other trips, and nothing else. My trips, Alerts
+// and Settings are already in the bottom tab bar, so repeating them
+// here as shortcut circles would be the same destination twice, and
+// the account and settings icons in the header were a third copy of
+// Settings. Planning a trip is the one action Home needs, and it is
+// the quiet link beside the "Next trip" heading, which keeps it in
+// sight without adding another block to the page.
 //
-// The plan action is both the solid first quick action and the
-// shortcut button on the empty state, so it is always visible in the
-// first screenful and never competes with a card for the tap.
+// With no trips, the page would be a greeting over empty space, so
+// the empty state replaces the trip sections and carries the plan
+// action as a real button instead of the link.
 //
 // The trips come from the sample list until trip setup stores real
 // ones; pass trips in to show a different list, and pass an empty
@@ -40,19 +40,11 @@ import TripCard from './TripCard';
 type HomeScreenProps = {
   trips?: SavedTrip[];
   onPlanTrip: () => void;
-  onOpenSettings: () => void;
-  onOpenMyTrips: () => void;
-  onOpenAlerts: () => void;
-  onOpenPlaces: () => void;
 };
 
 export default function HomeScreen({
   trips = SAMPLE_TRIPS,
   onPlanTrip,
-  onOpenSettings,
-  onOpenMyTrips,
-  onOpenAlerts,
-  onOpenPlaces,
 }: HomeScreenProps) {
   const { accounts, currentUser } = useAuth();
   const reduceMotion = useReducedMotion();
@@ -92,7 +84,6 @@ export default function HomeScreen({
   }
 
   const greeting = `Hi ${firstNameOf(currentUser?.name ?? '')}`;
-  const initials = initialsOf(currentUser?.name ?? '');
   const nextTrip = trips[0];
   const otherTrips = trips.slice(1);
 
@@ -108,86 +99,22 @@ export default function HomeScreen({
           ListHeaderComponent={
             <View>
               <View style={styles.header}>
-                <View style={styles.greetingBlock}>
-                  <Text testID="today-date" style={styles.date}>
-                    {todayLine(new Date())}
-                  </Text>
-                  <Text testID="greeting" style={styles.heading}>
-                    {greeting}
-                  </Text>
-                </View>
-                <View style={styles.headerActions}>
-                  <View
-                    testID="avatar"
-                    style={styles.avatar}
-                    accessibilityElementsHidden
-                  >
-                    {initials === '' ? (
-                      <Ionicons
-                        name="person-outline"
-                        size={20}
-                        color={theme.colors.brand}
-                      />
-                    ) : (
-                      <Text style={styles.avatarText}>{initials}</Text>
-                    )}
-                  </View>
-                  <Pressable
-                    testID="settings-button"
-                    accessibilityRole="button"
-                    accessibilityLabel="Settings"
-                    onPress={onOpenSettings}
-                    style={({ pressed }) => [
-                      styles.settingsButton,
-                      pressed ? styles.settingsButtonPressed : null,
-                    ]}
-                  >
-                    <Ionicons
-                      name="settings-outline"
-                      size={20}
-                      color={theme.colors.text}
-                    />
-                  </Pressable>
-                </View>
-              </View>
-
-              <View style={styles.quickActions}>
-                <QuickActions
-                  actions={[
-                    {
-                      key: 'plan',
-                      label: 'Plan a trip',
-                      icon: 'add',
-                      onPress: onPlanTrip,
-                      primary: true,
-                    },
-                    {
-                      key: 'places',
-                      label: 'Places',
-                      icon: 'location-outline',
-                      onPress: onOpenPlaces,
-                    },
-                    {
-                      key: 'trips',
-                      label: 'My trips',
-                      icon: 'map-outline',
-                      onPress: onOpenMyTrips,
-                    },
-                    {
-                      key: 'alerts',
-                      label: 'Alerts',
-                      icon: 'notifications-outline',
-                      onPress: onOpenAlerts,
-                    },
-                  ]}
-                />
+                <Text testID="today-date" style={styles.date}>
+                  {todayLine(new Date())}
+                </Text>
+                <Text testID="greeting" style={styles.heading}>
+                  {greeting}
+                </Text>
               </View>
 
               {nextTrip !== undefined ? (
                 <View style={styles.nextTripBlock}>
                   <SectionHeading
                     title="Next trip"
-                    action={{ label: 'Plan a new trip', onPress: onPlanTrip }}
+                    action={{
+                      label: 'Plan a new trip',
+                      onPress: onPlanTrip,
+                    }}
                   />
                   <NextTripCard trip={nextTrip} />
                 </View>
@@ -267,28 +194,17 @@ const styles = StyleSheet.create({
     padding: theme.home.screenMargin,
   },
   // Reference margins: 20, not 16. The extra four points is most of
-  // what makes a layout look unhurried.
+  // what makes a layout look unhurried. With the shortcut row gone,
+  // the header also gets a little air beneath it so the next trip
+  // card starts as a separate thought rather than crowding the
+  // greeting.
   listContent: {
     paddingHorizontal: theme.home.screenMargin,
     paddingTop: theme.spacing.space150,
     paddingBottom: theme.tabs.contentBottomPadding,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: theme.spacing.space300,
-    gap: theme.spacing.space150,
-  },
-  greetingBlock: {
-    flex: 1,
-    flexShrink: 1,
-  },
-  headerActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.space100,
-    flexShrink: 0,
+    marginBottom: theme.spacing.space400,
   },
   date: {
     ...theme.typography.caption,
@@ -300,41 +216,11 @@ const styles = StyleSheet.create({
     ...theme.typography.display,
     color: theme.colors.text,
   },
-  // A soft brand disc with brand initials: quiet next to the
-  // greeting, and readable at 42pt.
-  avatar: {
-    width: theme.home.avatarSize,
-    height: theme.home.avatarSize,
-    borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.brandSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: {
-    fontSize: theme.typography.bodySmall.fontSize,
-    fontWeight: '600',
-    lineHeight: theme.typography.bodySmall.lineHeight,
-    color: theme.colors.brand,
-  },
   body: {
     ...theme.typography.body,
     color: theme.colors.text,
     textAlign: 'center',
     marginTop: theme.spacing.space100,
-  },
-  settingsButton: {
-    width: 42,
-    height: 42,
-    borderRadius: theme.radius.full,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: theme.colors.muted,
-  },
-  settingsButtonPressed: {
-    transform: [{ scale: theme.motion.pressScale }],
-  },
-  quickActions: {
-    marginBottom: theme.spacing.space400,
   },
   nextTripBlock: {
     marginBottom: theme.spacing.space300,
