@@ -247,15 +247,9 @@ export const theme = {
   // a row of circular quick actions, then horizontally scrolling
   // photo cards that peek at the next one.
   home: {
-    avatarSize: 42,
     screenMargin: 20,
-    searchHeight: 50,
-    quickActionSize: 56,
-    quickActionGap: 14,
     nextTripCardHeight: 200,
-    nextTripCardWidth: 300,
     tripPhotoSize: 64,
-    headerGap: 18,
   },
   // Trip setup wizard values. One question per screen, a light step
   // header, and a Next button pinned at the bottom.

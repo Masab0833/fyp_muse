@@ -62,33 +62,18 @@ describe('HomeScreen', () => {
       userId?: string;
       trips?: Parameters<typeof HomeScreen>[0]['trips'];
       onPlanTrip?: jest.Mock;
-      onOpenSettings?: jest.Mock;
-      onOpenMyTrips?: jest.Mock;
-      onOpenAlerts?: jest.Mock;
-      onOpenPlaces?: jest.Mock;
     } = {},
   ) => {
     const onPlanTrip = props.onPlanTrip ?? jest.fn();
-    const onOpenSettings = props.onOpenSettings ?? jest.fn();
-    const onOpenMyTrips = props.onOpenMyTrips ?? jest.fn();
-    const onOpenAlerts = props.onOpenAlerts ?? jest.fn();
-    const onOpenPlaces = props.onOpenPlaces ?? jest.fn();
     const utils = await render(
       <AuthProvider>
         {props.userId !== undefined ? (
           <SignIn userId={props.userId} />
         ) : null}
-        <HomeScreen
-          trips={props.trips}
-          onPlanTrip={onPlanTrip}
-          onOpenSettings={onOpenSettings}
-          onOpenMyTrips={onOpenMyTrips}
-          onOpenAlerts={onOpenAlerts}
-          onOpenPlaces={onOpenPlaces}
-        />
+        <HomeScreen trips={props.trips} onPlanTrip={onPlanTrip} />
       </AuthProvider>,
     );
-    return { ...utils, onPlanTrip, onOpenSettings };
+    return { ...utils, onPlanTrip };
   };
 
   it('greets the signed-in user by first name', async () => {
@@ -101,30 +86,26 @@ describe('HomeScreen', () => {
     expect(getByTestId('greeting')).toHaveTextContent('Hi there');
   });
 
-  it('shows the date line and the avatar initials', async () => {
-    const { getByTestId, getByText } = await renderScreen({
-      userId: 'masab',
-    });
+  it('shows the date line', async () => {
+    const { getByTestId } = await renderScreen({ userId: 'masab' });
     expect(getByTestId('today-date')).toHaveTextContent(
       todayLine(new Date()),
     );
-    // The avatar is hidden from assistive tech (its initials
-    // duplicate the greeting), so the queries opt into hidden
-    // elements, as the icon tests do.
-    expect(
-      getByTestId('avatar', { includeHiddenElements: true }),
-    ).toBeTruthy();
-    expect(getByText('MM', { includeHiddenElements: true })).toBeTruthy();
   });
 
-  it('shows no initials in the avatar before login', async () => {
-    const { getByTestId, queryByText } = await renderScreen();
-    expect(
-      getByTestId('avatar', { includeHiddenElements: true }),
-    ).toBeTruthy();
-    expect(
-      queryByText('MM', { includeHiddenElements: true }),
-    ).toBeNull();
+  // The user asked for Home to stop repeating the navigation: My
+  // trips, Alerts and Settings live in the tab bar, so the shortcut
+  // circles and the header's account and settings icons were the
+  // same destinations a second time. This test is what stops them
+  // creeping back in.
+  it('does not repeat the destinations that live in the tab bar', async () => {
+    const { queryByTestId } = await renderScreen({ userId: 'masab' });
+    expect(queryByTestId('settings-button')).toBeNull();
+    expect(queryByTestId('avatar', { includeHiddenElements: true })).toBeNull();
+    expect(queryByTestId('quick-action-plan')).toBeNull();
+    expect(queryByTestId('quick-action-places')).toBeNull();
+    expect(queryByTestId('quick-action-trips')).toBeNull();
+    expect(queryByTestId('quick-action-alerts')).toBeNull();
   });
 
   it('shows a photo for the hero trip and for the remaining cards', async () => {
@@ -143,40 +124,18 @@ describe('HomeScreen', () => {
     ).toBeTruthy();
   });
 
-  it('shows the Plan a trip action and the settings gear', async () => {
-    const { getByTestId, onPlanTrip, onOpenSettings } = await renderScreen({
-      userId: 'masab',
-    });
-    expect(getByTestId('quick-action-plan')).toBeTruthy();
-    await fireEvent.press(getByTestId('quick-action-plan'));
-    expect(onPlanTrip).toHaveBeenCalledTimes(1);
-    expect(getByTestId('settings-button')).toBeTruthy();
-    await fireEvent.press(getByTestId('settings-button'));
-    expect(onOpenSettings).toHaveBeenCalledTimes(1);
-  });
-
   it('features the next trip in the hero and lists the rest as cards', async () => {
     const { getByText, getByTestId, queryByTestId } = await renderScreen({
       userId: 'masab',
     });
     // The first trip is the hero, so its photo and safety lozenge
     // carry the hero testIDs, and it is not repeated as a card.
-    expect(
-      getByTestId('trip-photo-sample-hunza-skardu', {
-        includeHiddenElements: true,
-      }),
-    ).toBeTruthy();
     expect(getByTestId('trip-safety-sample-hunza-skardu')).toBeTruthy();
     expect(queryByTestId('trip-card-sample-hunza-skardu')).toBeNull();
     expect(getByText('Hunza to Skardu')).toBeTruthy();
     expect(getByText('12-18 Dec 2026 · 7 days')).toBeTruthy();
     // Every other trip is a card, with its photo and lozenge.
     expect(getByTestId('trip-card-sample-swat-naran')).toBeTruthy();
-    expect(
-      getByTestId('trip-photo-sample-swat-naran', {
-        includeHiddenElements: true,
-      }),
-    ).toBeTruthy();
     expect(getByTestId('trip-safety-sample-swat-naran')).toBeTruthy();
     expect(getByText('Swat to Naran')).toBeTruthy();
     expect(getByText('19-24 Dec 2026')).toBeTruthy();
@@ -185,46 +144,49 @@ describe('HomeScreen', () => {
     expect(getByText('Watch')).toBeTruthy();
   });
 
-  // The user asked for the plan action to be dominant. These two
-  // tests pin it: the control exists for every user, not only when
-  // the list is empty, and it is a blue primary sitting above the
-  // trip cards rather than a text link beside a section title.
-  it('always shows the plan action as the solid first quick action', async () => {
-    const withTrips = await renderScreen({ userId: 'masab' });
-    const primary = withTrips.getByTestId('quick-action-plan');
-    expect(primary).toBeTruthy();
-    await fireEvent.press(primary);
-    expect(withTrips.onPlanTrip).toHaveBeenCalledTimes(1);
-    // The shortcut row is the first thing under the greeting.
-    expect(withTrips.getByTestId('quick-action-places')).toBeTruthy();
-    expect(withTrips.getByTestId('quick-action-trips')).toBeTruthy();
-    expect(withTrips.getByTestId('quick-action-alerts')).toBeTruthy();
+  // The plan action was the one control the user asked to keep, and
+  // it must be reachable whether or not there are trips: as the quiet
+  // link beside "Next trip" when there are, and as the empty state's
+  // button when there are not.
+  it('offers Plan a new trip beside the next trip heading', async () => {
+    const { getByText, onPlanTrip } = await renderScreen({
+      userId: 'masab',
+    });
+    const link = getByText('Plan a new trip');
+    await fireEvent.press(link);
+    expect(onPlanTrip).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps the plan action above the next trip card in the header', async () => {
+  it('places the plan action above the next trip card', async () => {
     const { getByTestId, toJSON } = await renderScreen({ userId: 'masab' });
-    const planButton = getByTestId('quick-action-plan');
     const nextTripCard = getByTestId('next-trip-card');
-    // Walk the rendered tree in order and confirm the button comes
-    // before the card: "dominant" also means "seen first".
+    // Walk the rendered tree in order and confirm the plan link comes
+    // before the card: the action should be seen before the content
+    // it acts on, not hunted for underneath it.
     const order: string[] = [];
     const visit = (node: unknown): void => {
       if (node === null || typeof node !== 'object') {
         return;
       }
-      const element = node as { props?: { testID?: string }; children?: unknown[] };
-      if (element.props?.testID !== undefined) {
-        order.push(element.props.testID);
+      const element = node as {
+        props?: { testID?: string; accessibilityLabel?: string };
+        children?: unknown[];
+      };
+      const { testID, accessibilityLabel } = element.props ?? {};
+      if (testID !== undefined) {
+        order.push(testID);
+      } else if (accessibilityLabel !== undefined) {
+        order.push(accessibilityLabel);
       }
       for (const child of element.children ?? []) {
         visit(child);
       }
     };
     visit(toJSON());
-    expect(order.indexOf(planButton.props.testID)).toBeLessThan(
+    expect(order.indexOf('Plan a new trip')).toBeGreaterThanOrEqual(0);
+    expect(order.indexOf('Plan a new trip')).toBeLessThan(
       order.indexOf(nextTripCard.props.testID),
     );
-    expect(order).toContain('quick-action-plan');
   });
 
   it('shows the empty state when there are no trips', async () => {
@@ -238,9 +200,8 @@ describe('HomeScreen', () => {
       ),
     ).toBeTruthy();
     expect(queryByTestId('trip-card-sample-hunza-skardu')).toBeNull();
-    // The empty state does not repeat the primary button: the plan
-    // button above it is the one action, so there is exactly one
-    // "Plan" control on screen and it still works from here.
+    // With no next trip there is no section heading to link from, so
+    // the empty state carries the plan action itself.
     await fireEvent.press(getByTestId('empty-plan-trip-button'));
     expect(onPlanTrip).toHaveBeenCalledTimes(1);
   });
