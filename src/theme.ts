@@ -208,21 +208,44 @@ export const theme = {
     headingFontSize: 15,
     headingLetterSpacing: 2,
   },
-  // The floating bar: white pill with a soft shadow, the active tab
-  // marked with a light brand pill behind its icon and label rather
-  // than a travelling disc. Light, quiet, and it never competes with
-  // page content.
+  // The bottom bar, restored at the user's request: the dark floating
+  // pill from the Dribbble "Tab Menu" shot with the raised circular
+  // disc that travels between tabs. It was replaced in the Airy pass
+  // and the user asked for it back by name, so it is the one dark
+  // surface in the app and it is deliberate.
+  //
+  // The disc sinks, travels along the top edge as a blob, and rises
+  // at the new tab, on a critically damped spring: damping 28 over
+  // 2 * sqrt(200) gives a ratio of 0.99, so it settles without the
+  // back-and-forth vibration the user asked to remove. The disc is
+  // brand blue, never the reference lime. The bar's top edge dips in
+  // a cradle under the disc via TabBarBackground's SVG path.
   tabs: {
-    barHeight: 66,
+    barHeight: 72,
     barMarginHorizontal: 16,
     barMarginBottom: 16,
-    iconSize: 22,
-    labelFontSize: 11,
-    activePillPaddingH: 14,
-    activePillPaddingV: 6,
-    activePillRadius: 18,
-    contentBottomPadding: 112,
-    scrimHeight: 130,
+    barBackground: '#0F110C',
+    barRadius: 36,
+    iconSize: 24,
+    iconActiveSize: 28,
+    labelFontSize: 12,
+    iconInactive: '#A8AD95',
+    labelInactive: '#A8AD95',
+    iconActive: '#FFFFFF',
+    labelActive: '#FFFFFF',
+    discSize: 56,
+    discRestOffset: 14,
+    discSink: 24,
+    discSpring: { damping: 28, stiffness: 200 },
+    dipHalfWidth: 34,
+    dipRestDepth: 12,
+    dipTravelDepth: 6,
+    // Content under the bar needs this much bottom padding so the
+    // last row is never hidden behind the floating bar.
+    contentBottomPadding: 120,
+    // The scrim behind the bar: content fades out under the floating
+    // bar instead of colliding with it at full contrast.
+    scrimHeight: 140,
   },
   // Home layout values.
   home: {

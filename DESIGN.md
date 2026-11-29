@@ -362,10 +362,14 @@ the app deliberately departs from it and why.
 
 ### The one rule
 
-**No black or near-black surfaces.** Every painted surface is white,
-warm grey, or a tint of brand or a semantic role. Dark text is fine;
-dark fills are not. The only dark anything is the wash on a photo,
-and that is not a UI surface.
+**No black or near-black surfaces, with one deliberate exception.**
+Every painted surface is white, warm grey, or a tint of brand or a
+semantic role. Dark text is fine; dark fills are not. The one
+exception is the bottom tab bar: the user asked for the original dark
+floating bar with its travelling disc to be restored, so it stays.
+It is the only dark surface in the app, and it earns its place
+because it is the one element that is always on top of the content
+rather than inside it.
 
 The Ink pass put `#14161A` on chips, priority cards, the travellers
 counter, the budget block, the wizard band, the Home hero and the tab
@@ -421,9 +425,13 @@ are 13/600; captions 12.
 - **City picker:** a bottom sheet over the page, not an inline list
   that pushed the form down. The same sheet pattern is the app's one
   way of asking for a choice from a list.
-- **Bottom tab bar:** a white floating pill with a soft shadow. The
-  active tab is a `brandSoft` pill behind its filled icon and label.
-  The dark bar and travelling disc are gone.
+- **Bottom tab bar:** the original dark floating pill, restored. A
+  brand-blue disc rests above the bar's top edge, sinks while it
+  travels between tabs on a critically damped spring, and rises at
+  the new tab, with the bar's top edge dipping under it. Labels sit
+  under the icons in on-bar white for the active tab and olive for the
+  rest. This survived both revamps because it is the one piece of
+  custom movement in the app.
 - **Next trip card:** a white card with the photo across the top, the
   safety lozenge as a frosted pill on the photo, and the details
   underneath. The plan action has its own pill button above it and
