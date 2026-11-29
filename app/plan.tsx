@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingHorizontal: theme.spacing.space200,
+    paddingHorizontal: theme.home.screenMargin,
     paddingTop: theme.spacing.space100,
     paddingBottom: theme.spacing.space400,
   },
@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: theme.colors.surface,
     borderRadius: theme.radius.surface,
-    paddingHorizontal: theme.spacing.space200,
+    paddingHorizontal: theme.home.screenMargin,
     paddingVertical: theme.spacing.space050,
     marginTop: theme.spacing.space200,
     shadowColor: theme.elevation.card.color,

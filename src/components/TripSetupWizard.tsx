@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: theme.spacing.space200,
+    paddingHorizontal: theme.home.screenMargin,
     paddingTop: theme.spacing.space300,
     paddingBottom: theme.spacing.space300,
   },
@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   footer: {
-    paddingHorizontal: theme.spacing.space200,
+    paddingHorizontal: theme.home.screenMargin,
     paddingTop: theme.spacing.space150,
     paddingBottom: theme.spacing.space200,
     borderTopWidth: 1,
@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.canvas,
   },
   loadingHeader: {
-    paddingHorizontal: theme.spacing.space200,
+    paddingHorizontal: theme.home.screenMargin,
   },
   loadingBody: {
     flex: 1,

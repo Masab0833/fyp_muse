@@ -2,20 +2,18 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../theme';
 import type { SavedTrip } from '../types/trip';
-import ShadowCard from './ShadowCard';
 import StatusLozenge from './StatusLozenge';
 import { TRIP_PHOTOS } from './tripPhotos';
 
-// The next trip, as a white card with a photo across the top and a
-// soft shadow under the whole card. The photo carries the trip's
-// identity, the safety lozenge sits on the photo as a frosted pill,
-// and the dates and length are stated once underneath. It is the
-// most important card on Home, so it is the largest.
+// The next trip: a large photo card, the same shape the reference
+// travel apps use for a destination. The photo is the card, with the
+// safety status in the top corner and the trip name and dates sitting
+// on the photo under a soft wash. The whole card is white at rest and
+// the photo fills it edge to edge.
 //
-// It is deliberately NOT the plan button: the card opens the trip,
-// and the plan action has its own button under the greeting. With
-// no trip, the card is a designed empty card that says so, with no
-// photograph and no tap target.
+// This replaced the previous stacked photo-plus-body card because the
+// reference grammar puts the photograph first: on a travel screen the
+// image is the content, and the metadata is a caption on it.
 type NextTripCardProps = {
   trip?: SavedTrip;
   onPress?: () => void;
@@ -24,44 +22,42 @@ type NextTripCardProps = {
 export default function NextTripCard({ trip, onPress }: NextTripCardProps) {
   if (trip === undefined) {
     return (
-      <ShadowCard testID="next-trip-card" padding={0} style={styles.card}>
-        <View style={styles.emptyBody}>
-          <View style={styles.emptyIcon} accessibilityElementsHidden>
-            <Ionicons
-              name="map-outline"
-              size={22}
-              color={theme.colors.brand}
-            />
-          </View>
-          <Text style={styles.emptyTitle}>No trip planned yet</Text>
-          <Text style={styles.emptyMeta}>
-            Plan one and SafeSafar checks the roads before you go.
-          </Text>
+      <View testID="next-trip-card" style={[styles.card, styles.emptyCard]}>
+        <View style={styles.emptyIcon} accessibilityElementsHidden>
+          <Ionicons name="map-outline" size={22} color={theme.colors.brand} />
         </View>
-      </ShadowCard>
+        <Text style={styles.emptyTitle}>No trip planned yet</Text>
+        <Text style={styles.emptyMeta}>
+          Plan one and SafeSafar checks the roads before you go.
+        </Text>
+      </View>
     );
   }
 
   const content = (
     <>
-      <View style={styles.photoWrap}>
-        <Image
-          testID={`trip-photo-${trip.id}`}
-          source={TRIP_PHOTOS[trip.photo]}
-          resizeMode="cover"
-          style={styles.photo}
-          importantForAccessibility="no"
-          accessibilityElementsHidden
+      <Image
+        testID={`trip-photo-${trip.id}`}
+        source={TRIP_PHOTOS[trip.photo]}
+        resizeMode="cover"
+        style={styles.photo}
+        importantForAccessibility="no"
+        accessibilityElementsHidden
+      />
+      <View
+        style={styles.wash}
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no"
+      />
+      <View style={styles.lozengeWrap}>
+        <StatusLozenge
+          safety={trip.safety}
+          tone="photo"
+          testID={`trip-safety-${trip.id}`}
         />
-        <View style={styles.lozengeWrap}>
-          <StatusLozenge
-            safety={trip.safety}
-            tone="photo"
-            testID={`trip-safety-${trip.id}`}
-          />
-        </View>
       </View>
-      <View style={styles.body}>
+      <View style={styles.textBlock}>
         <Text style={styles.kicker}>Next trip</Text>
         <Text style={styles.title} numberOfLines={2}>
           {trip.places}
@@ -69,16 +65,15 @@ export default function NextTripCard({ trip, onPress }: NextTripCardProps) {
         <Text style={styles.meta}>
           {`${trip.dates} · ${trip.days} days`}
         </Text>
-        <Text style={styles.sampleNote}>Safety checks are sample data</Text>
       </View>
     </>
   );
 
   if (onPress === undefined) {
     return (
-      <ShadowCard testID="next-trip-card" padding={0} style={styles.card}>
+      <View testID="next-trip-card" style={styles.card}>
         {content}
-      </ShadowCard>
+      </View>
     );
   }
 
@@ -90,7 +85,6 @@ export default function NextTripCard({ trip, onPress }: NextTripCardProps) {
       onPress={onPress}
       style={({ pressed }) => [
         styles.card,
-        styles.cardShadow,
         pressed ? styles.cardPressed : null,
       ]}
     >
@@ -101,64 +95,67 @@ export default function NextTripCard({ trip, onPress }: NextTripCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    overflow: 'hidden',
-  },
-  cardShadow: {
-    backgroundColor: theme.colors.surface,
+    height: theme.home.nextTripCardHeight,
     borderRadius: theme.radius.surface,
-    shadowColor: theme.elevation.card.color,
-    shadowOpacity: theme.elevation.card.opacity,
-    shadowRadius: theme.elevation.card.radius,
-    shadowOffset: { width: 0, height: theme.elevation.card.offsetY },
-    elevation: theme.elevation.card.elevation,
+    overflow: 'hidden',
+    backgroundColor: theme.colors.muted,
   },
   cardPressed: {
     transform: [{ scale: 0.985 }],
   },
-  photoWrap: {
-    height: theme.home.nextTripPhotoHeight,
-    backgroundColor: theme.colors.surfaceSunken,
-  },
   photo: {
-    width: '100%',
-    height: '100%',
+    ...StyleSheet.absoluteFill,
+  },
+  // A wash only behind the text, not over the whole photo: the
+  // reference keeps the image bright and darkens just the caption
+  // area, so the photo still reads as a photo.
+  wash: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: theme.colors.blanket,
+    opacity: 0.3,
   },
   lozengeWrap: {
     position: 'absolute',
     top: theme.spacing.space150,
-    left: theme.spacing.space150,
+    right: theme.spacing.space150,
   },
-  body: {
-    padding: theme.spacing.space200,
+  textBlock: {
+    position: 'absolute',
+    left: theme.spacing.space200,
+    right: theme.spacing.space200,
+    bottom: theme.spacing.space200,
   },
   kicker: {
-    ...theme.typography.label,
-    color: theme.colors.textMuted,
+    fontSize: 12,
+    fontWeight: '600',
+    lineHeight: 16,
+    color: theme.colors.textInverse,
+    opacity: 0.8,
+    marginBottom: theme.spacing.space050,
   },
   title: {
     ...theme.typography.sectionTitle,
-    color: theme.colors.text,
-    marginTop: theme.spacing.space050,
+    color: theme.colors.textInverse,
   },
   meta: {
     ...theme.typography.secondary,
-    color: theme.colors.textSubtle,
+    color: theme.colors.textInverse,
+    opacity: 0.85,
     marginTop: theme.spacing.space050,
   },
-  sampleNote: {
-    ...theme.typography.caption,
-    color: theme.colors.textMuted,
-    marginTop: theme.spacing.space100,
-  },
-  emptyBody: {
+  // The empty card is quiet: no photo, a tinted disc, and copy that
+  // says what will appear here.
+  emptyCard: {
+    backgroundColor: theme.colors.muted,
     padding: theme.spacing.space300,
+    justifyContent: 'center',
     gap: theme.spacing.space050,
   },
   emptyIcon: {
     width: 44,
     height: 44,
     borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.brandSoft,
+    backgroundColor: theme.colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: theme.spacing.space100,

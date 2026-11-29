@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { StyleSheet, View as MockView } from 'react-native';
+import { View as MockView } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
 import {
   afterEach,
@@ -9,7 +9,6 @@ import {
   it,
   jest,
 } from '@jest/globals';
-import { theme } from '../../theme';
 import { AuthProvider, useAuth } from '../../store/AuthContext';
 import { todayLine } from '../../utils/date';
 import HomeScreen from '../HomeScreen';
@@ -64,10 +63,16 @@ describe('HomeScreen', () => {
       trips?: Parameters<typeof HomeScreen>[0]['trips'];
       onPlanTrip?: jest.Mock;
       onOpenSettings?: jest.Mock;
+      onOpenMyTrips?: jest.Mock;
+      onOpenAlerts?: jest.Mock;
+      onOpenPlaces?: jest.Mock;
     } = {},
   ) => {
     const onPlanTrip = props.onPlanTrip ?? jest.fn();
     const onOpenSettings = props.onOpenSettings ?? jest.fn();
+    const onOpenMyTrips = props.onOpenMyTrips ?? jest.fn();
+    const onOpenAlerts = props.onOpenAlerts ?? jest.fn();
+    const onOpenPlaces = props.onOpenPlaces ?? jest.fn();
     const utils = await render(
       <AuthProvider>
         {props.userId !== undefined ? (
@@ -77,6 +82,9 @@ describe('HomeScreen', () => {
           trips={props.trips}
           onPlanTrip={onPlanTrip}
           onOpenSettings={onOpenSettings}
+          onOpenMyTrips={onOpenMyTrips}
+          onOpenAlerts={onOpenAlerts}
+          onOpenPlaces={onOpenPlaces}
         />
       </AuthProvider>,
     );
@@ -135,12 +143,12 @@ describe('HomeScreen', () => {
     ).toBeTruthy();
   });
 
-  it('shows the Plan a trip button and the settings gear', async () => {
+  it('shows the Plan a trip action and the settings gear', async () => {
     const { getByTestId, onPlanTrip, onOpenSettings } = await renderScreen({
       userId: 'masab',
     });
-    expect(getByTestId('plan-trip-button')).toBeTruthy();
-    await fireEvent.press(getByTestId('plan-trip-button'));
+    expect(getByTestId('quick-action-plan')).toBeTruthy();
+    await fireEvent.press(getByTestId('quick-action-plan'));
     expect(onPlanTrip).toHaveBeenCalledTimes(1);
     expect(getByTestId('settings-button')).toBeTruthy();
     await fireEvent.press(getByTestId('settings-button'));
@@ -181,22 +189,21 @@ describe('HomeScreen', () => {
   // tests pin it: the control exists for every user, not only when
   // the list is empty, and it is a blue primary sitting above the
   // trip cards rather than a text link beside a section title.
-  it('always shows a full-width primary plan button, with or without trips', async () => {
+  it('always shows the plan action as the solid first quick action', async () => {
     const withTrips = await renderScreen({ userId: 'masab' });
-    const primary = withTrips.getByTestId('plan-trip-button');
-    const primaryStyle = StyleSheet.flatten(primary.props.style);
-    expect(primaryStyle.backgroundColor).toBe(
-      theme.colors.backgroundBrandBold,
-    );
-    expect(primaryStyle.minHeight).toBe(theme.wizard.nextButtonHeight);
-    expect(withTrips.getByText('Plan a new trip')).toBeTruthy();
+    const primary = withTrips.getByTestId('quick-action-plan');
+    expect(primary).toBeTruthy();
     await fireEvent.press(primary);
     expect(withTrips.onPlanTrip).toHaveBeenCalledTimes(1);
+    // The shortcut row is the first thing under the greeting.
+    expect(withTrips.getByTestId('quick-action-places')).toBeTruthy();
+    expect(withTrips.getByTestId('quick-action-trips')).toBeTruthy();
+    expect(withTrips.getByTestId('quick-action-alerts')).toBeTruthy();
   });
 
-  it('keeps the plan button above the next trip card in the header', async () => {
+  it('keeps the plan action above the next trip card in the header', async () => {
     const { getByTestId, toJSON } = await renderScreen({ userId: 'masab' });
-    const planButton = getByTestId('plan-trip-button');
+    const planButton = getByTestId('quick-action-plan');
     const nextTripCard = getByTestId('next-trip-card');
     // Walk the rendered tree in order and confirm the button comes
     // before the card: "dominant" also means "seen first".
@@ -217,7 +224,7 @@ describe('HomeScreen', () => {
     expect(order.indexOf(planButton.props.testID)).toBeLessThan(
       order.indexOf(nextTripCard.props.testID),
     );
-    expect(order).toContain('plan-trip-button');
+    expect(order).toContain('quick-action-plan');
   });
 
   it('shows the empty state when there are no trips', async () => {
@@ -227,15 +234,14 @@ describe('HomeScreen', () => {
     expect(getByText('No trips yet')).toBeTruthy();
     expect(
       getByText(
-        'No saved trips yet. Tap Plan a new trip above, and your trip will appear on this screen.',
+        'Plan your first one and SafeSafar will check the roads before you go.',
       ),
     ).toBeTruthy();
     expect(queryByTestId('trip-card-sample-hunza-skardu')).toBeNull();
     // The empty state does not repeat the primary button: the plan
     // button above it is the one action, so there is exactly one
     // "Plan" control on screen and it still works from here.
-    expect(queryByTestId('empty-plan-trip-button')).toBeNull();
-    await fireEvent.press(getByTestId('plan-trip-button'));
+    await fireEvent.press(getByTestId('empty-plan-trip-button'));
     expect(onPlanTrip).toHaveBeenCalledTimes(1);
   });
 

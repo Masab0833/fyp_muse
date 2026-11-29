@@ -29,7 +29,7 @@ export default function PlaceholderScreen({
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.content}>
         <View style={styles.disc} accessibilityElementsHidden>
-          <Ionicons name={icon} size={28} color={theme.colors.brand} />
+          <Ionicons name={icon} size={28} color={theme.colors.textInverse} />
         </View>
         <Text style={styles.heading} accessibilityRole="header">
           {heading}
@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    paddingHorizontal: theme.spacing.space200,
+    paddingHorizontal: theme.home.screenMargin,
     paddingBottom: theme.tabs.contentBottomPadding,
     justifyContent: 'center',
     alignItems: 'center',
@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.brandSoft,
+    backgroundColor: theme.colors.brand,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: theme.spacing.space300,

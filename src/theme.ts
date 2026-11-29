@@ -14,19 +14,24 @@
 
 export const theme = {
   colors: {
-    // Canvas is a warm near-white, cards are pure white. The tiny
-    // warmth is what stops a white card on a white page disappear.
-    canvas: '#FAF9F6',
+    // Pure white page, the same as the reference travel apps. The
+    // previous warm canvas read as aged paper; white reads as clean.
+    canvas: '#FFFFFF',
     surface: '#FFFFFF',
-    surfaceSunken: '#F3F1EC',
-    field: '#F3F1EC',
-    // Text: warm near-black, never pure black.
-    text: '#1E1C19',
-    textSubtle: '#5E5A53',
-    textMuted: '#8C877E',
-    textDisabled: '#A8A29A',
+    // Cool neutral greys: search bars, quiet chips, input wells.
+    // Cool, not warm: a warm grey next to blue looks dingy.
+    muted: '#F4F4F6',
+    mutedStrong: '#EBEBEF',
+    field: '#F4F4F6',
+    surfaceSunken: '#F4F4F6',
+    // Near-black text, cool. Never pure black.
+    text: '#111114',
+    textSubtle: '#63636E',
+    textMuted: '#7A7A86',
+    textDisabled: '#B9B9C2',
     textInverse: '#FFFFFF',
-    // Brand: the one action colour.
+    // Brand. Solid on actions and active states, exactly as the
+    // reference uses its accent; tints are only for quiet marking.
     brand: '#1868DB',
     brandPressed: '#1257BC',
     brandSoft: '#EAF2FE',
@@ -34,18 +39,14 @@ export const theme = {
     backgroundBrandBold: '#1868DB',
     backgroundSelected: '#EAF2FE',
     borderSelected: '#1868DB',
-    // Lines are used sparingly: one hairline under a bar, a divider
-    // inside a list. Cards lift with shadow, not border.
-    border: '#EFECE6',
-    hairline: '#EFECE6',
-    borderStrong: '#DCD8D0',
-    borderInput: '#E4E0D8',
+    border: '#EDEDF0',
+    hairline: '#EDEDF0',
+    borderStrong: '#D8D8DE',
+    borderInput: '#E4E4E9',
     borderFocused: '#1868DB',
     textSelected: '#1868DB',
-    // Photo scrims only: auth screens and the plan hero put white
-    // text on a photo, so the photo needs a wash. This is not a UI
-    // surface, and it never fills a card or a control.
-    blanket: '#0A1120',
+    // Photo wash only, never a surface.
+    blanket: '#0A1018',
     // Semantic roles. Vivid colour means one thing only: safety.
     danger: {
       background: '#FFECEB',
@@ -82,40 +83,37 @@ export const theme = {
     },
   },
   typography: {
-    // Display leads a screen. Tight tracking at this size is what
-    // makes a big headline read as designed rather than merely large.
+    // The reference apps lead with a large, tight, bold headline and
+    // let everything else be small. That contrast is most of what
+    // reads as modern; a flat ramp reads as a form.
     display: {
-      fontSize: 34,
+      fontSize: 32,
       fontWeight: '700' as const,
-      lineHeight: 40,
-      letterSpacing: -0.8,
+      lineHeight: 38,
+      letterSpacing: -1,
     },
-    // The wizard question: big, but short enough to stay on two
-    // lines at 320pt wide.
     question: {
       fontSize: 28,
       fontWeight: '700' as const,
       lineHeight: 34,
-      letterSpacing: -0.5,
+      letterSpacing: -0.7,
     },
-    sectionTitle: { fontSize: 21, fontWeight: '600' as const, lineHeight: 27 },
-    heading: { fontSize: 18, fontWeight: '600' as const, lineHeight: 24 },
-    // Body is 17pt, not the web system's 14px: the minimum readable
-    // body size on a phone, per Apple HIG and DESIGN.md.
+    sectionTitle: { fontSize: 19, fontWeight: '700' as const, lineHeight: 25 },
+    heading: { fontSize: 17, fontWeight: '600' as const, lineHeight: 23 },
+    // Body is 17pt: the minimum readable body size on a phone.
     body: { fontSize: 17, fontWeight: '400' as const, lineHeight: 25 },
-    bodySmall: { fontSize: 15, fontWeight: '400' as const, lineHeight: 22 },
-    secondary: { fontSize: 15, fontWeight: '400' as const, lineHeight: 21 },
-    // A caption that labels a small control or a field.
+    bodySmall: { fontSize: 15, fontWeight: '400' as const, lineHeight: 21 },
+    secondary: { fontSize: 14, fontWeight: '400' as const, lineHeight: 20 },
     label: {
       fontSize: 13,
       fontWeight: '600' as const,
       lineHeight: 18,
-      letterSpacing: 0.1,
+      letterSpacing: 0,
     },
-    caption: { fontSize: 12, fontWeight: '400' as const, lineHeight: 17 },
-    buttonLabel: { fontSize: 17, fontWeight: '600' as const, lineHeight: 22 },
-    metric: { fontSize: 28, fontWeight: '700' as const, lineHeight: 32 },
-    metricLarge: { fontSize: 34, fontWeight: '700' as const, lineHeight: 38 },
+    caption: { fontSize: 12, fontWeight: '400' as const, lineHeight: 16 },
+    buttonLabel: { fontSize: 16, fontWeight: '600' as const, lineHeight: 21 },
+    metric: { fontSize: 26, fontWeight: '700' as const, lineHeight: 30 },
+    metricLarge: { fontSize: 32, fontWeight: '700' as const, lineHeight: 36 },
   },
   spacing: {
     space050: 4,
@@ -134,43 +132,41 @@ export const theme = {
     xlarge: 12,
     // Two surface radii plus pill. Cards and sheets are 20; inputs
     // and compact controls 14; buttons and chips are pills.
-    surface: 20,
-    control: 14,
+    surface: 18,
+    control: 12,
     full: 999,
   },
   elevation: {
-    // Soft, warm shadows instead of borders. Every card uses card;
-    // the floating bar and sheets use overlay. Both are low opacity
-    // with a large blur, which is what reads as "soft" on a phone.
+    // Lighter than before. The references separate content with
+    // whitespace, not with depth; a shadow on every card makes a
+    // screen look heavy and busy. card is barely there on purpose.
     card: {
-      color: '#3A3427',
-      opacity: 0.07,
-      radius: 20,
-      offsetY: 10,
-      elevation: 3,
+      color: '#12121A',
+      opacity: 0.04,
+      radius: 16,
+      offsetY: 6,
+      elevation: 1,
     },
     control: {
-      color: '#3A3427',
-      opacity: 0.06,
-      radius: 14,
-      offsetY: 6,
-      elevation: 2,
+      color: '#12121A',
+      opacity: 0.05,
+      radius: 12,
+      offsetY: 4,
+      elevation: 1,
     },
-    // A coloured shadow under the primary button. This is the one
-    // bold shadow in the app and it is why the button feels raised.
     brand: {
       color: '#1868DB',
-      opacity: 0.3,
-      radius: 22,
-      offsetY: 10,
-      elevation: 6,
+      opacity: 0.28,
+      radius: 18,
+      offsetY: 8,
+      elevation: 5,
     },
     overlay: {
-      color: '#2A251C',
-      opacity: 0.16,
-      radius: 32,
-      offsetY: 16,
-      elevation: 16,
+      color: '#12121A',
+      opacity: 0.14,
+      radius: 30,
+      offsetY: 14,
+      elevation: 14,
     },
   },
   motion: {
@@ -247,11 +243,18 @@ export const theme = {
     // bar instead of colliding with it at full contrast.
     scrimHeight: 140,
   },
-  // Home layout values.
+  // Home layout values. The reference grammar: a pill search field,
+  // a row of circular quick actions, then horizontally scrolling
+  // photo cards that peek at the next one.
   home: {
-    avatarSize: 44,
-    nextTripPhotoHeight: 168,
-    tripPhotoSize: 76,
+    avatarSize: 42,
+    screenMargin: 20,
+    searchHeight: 50,
+    quickActionSize: 56,
+    quickActionGap: 14,
+    nextTripCardHeight: 200,
+    nextTripCardWidth: 300,
+    tripPhotoSize: 64,
     headerGap: 18,
   },
   // Trip setup wizard values. One question per screen, a light step

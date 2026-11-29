@@ -23,7 +23,7 @@ export default function FieldIcon({ name, testID }: FieldIconProps) {
       <Ionicons
         name={name}
         size={theme.auth.fieldIconGlyph}
-        color={theme.colors.brand}
+        color={theme.colors.text}
       />
     </View>
   );
@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
     width: theme.auth.fieldIconSize,
     height: theme.auth.fieldIconSize,
     borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.brandSoft,
+    backgroundColor: theme.colors.muted,
     alignItems: 'center',
     justifyContent: 'center',
   },

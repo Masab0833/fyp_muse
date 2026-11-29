@@ -7,9 +7,10 @@ import type { InterestTag } from '../types/trip-setup';
 // Setup step 4: six pill chips in a wrapping row, so they fit a
 // narrow phone. A tap toggles an interest and several can be
 // picked, but at least one is required before Next turns blue.
-// These are toggle controls: a picked chip is a brand tint with a
-// brand check glyph and a brand hairline, so the pick is never colour
-// alone, and the unpicked chip is a white pill on the canvas. The labels match the dataset's category
+// These are toggle controls: a picked chip is a solid brand pill with
+// a white check glyph, the way the reference apps mark a selected
+// filter. A pale tint was the previous treatment and it read as
+// disabled, not selected. The unpicked chip is a quiet grey pill. The labels match the dataset's category
 // tags, which is what the plan screen will filter on.
 type InterestsStepProps = {
   interests: InterestTag[];
@@ -63,7 +64,7 @@ export default function InterestsStep({
                 <Ionicons
                   name="checkmark"
                   size={16}
-                  color={theme.colors.brand}
+                  color={theme.colors.textInverse}
                 />
               ) : null}
               <Text
@@ -92,18 +93,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.space200,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.surface,
+    backgroundColor: theme.colors.muted,
     borderRadius: theme.radius.full,
-    shadowColor: theme.elevation.control.color,
-    shadowOpacity: theme.elevation.control.opacity,
-    shadowRadius: theme.elevation.control.radius,
-    shadowOffset: { width: 0, height: theme.elevation.control.offsetY },
-    elevation: theme.elevation.control.elevation,
   },
   chipSelected: {
-    backgroundColor: theme.colors.brandSoft,
-    shadowOpacity: 0,
-    elevation: 0,
+    backgroundColor: theme.colors.brand,
   },
   chipPressed: {
     transform: [{ scale: theme.motion.pressScale }],
@@ -114,6 +108,6 @@ const styles = StyleSheet.create({
   },
   chipTextSelected: {
     ...theme.typography.buttonLabel,
-    color: theme.colors.brand,
+    color: theme.colors.textInverse,
   },
 });
