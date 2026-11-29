@@ -7,10 +7,9 @@ import type { InterestTag } from '../types/trip-setup';
 // Setup step 4: six pill chips in a wrapping row, so they fit a
 // narrow phone. A tap toggles an interest and several can be
 // picked, but at least one is required before Next turns blue.
-// These are toggle controls, not decorative tags: a picked chip is
-// an ink fill with a white check glyph, so the pick is never colour
-// alone, and the unpicked chip keeps a 1px input border and neutral
-// text on the paper page. The labels match the dataset's category
+// These are toggle controls: a picked chip is a brand tint with a
+// brand check glyph and a brand hairline, so the pick is never colour
+// alone, and the unpicked chip is a white pill on the canvas. The labels match the dataset's category
 // tags, which is what the plan screen will filter on.
 type InterestsStepProps = {
   interests: InterestTag[];
@@ -64,7 +63,7 @@ export default function InterestsStep({
                 <Ionicons
                   name="checkmark"
                   size={16}
-                  color={theme.colors.onInk}
+                  color={theme.colors.brand}
                 />
               ) : null}
               <Text
@@ -94,13 +93,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.hairline,
     borderRadius: theme.radius.full,
+    shadowColor: theme.elevation.control.color,
+    shadowOpacity: theme.elevation.control.opacity,
+    shadowRadius: theme.elevation.control.radius,
+    shadowOffset: { width: 0, height: theme.elevation.control.offsetY },
+    elevation: theme.elevation.control.elevation,
   },
   chipSelected: {
-    backgroundColor: theme.colors.ink900,
-    borderColor: theme.colors.ink900,
+    backgroundColor: theme.colors.brandSoft,
+    shadowOpacity: 0,
+    elevation: 0,
   },
   chipPressed: {
     transform: [{ scale: theme.motion.pressScale }],
@@ -111,6 +114,6 @@ const styles = StyleSheet.create({
   },
   chipTextSelected: {
     ...theme.typography.buttonLabel,
-    color: theme.colors.textInverse,
+    color: theme.colors.brand,
   },
 });

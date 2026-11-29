@@ -2,60 +2,51 @@
 // else: no hard-coded hex or sizes in components, so a rebrand is one
 // file, not a search through every screen.
 //
-// The base system is DESIGN.md, the adapted Atlassian set. The Ink
-// layer on top of it is a set of deliberate, documented deviations,
-// listed with their reasons in DESIGN.md under "Ink deviations": ink
-// chrome and dark hero surfaces, a warm paper canvas under white
-// cards, a display size above the old top of the ramp, two surface
-// radii instead of five, and colour kept for safety status and brand
-// actions only. The semantic roles and brand blue are untouched.
+// The system is light and airy: a warm near-white canvas, white cards
+// that lift on soft shadows rather than borders, filled fields instead
+// of outlined ones, pill buttons, and generous space. There are no
+// black or near-black surfaces anywhere in the app. Text is dark, but
+// every painted surface is white, warm grey or brand blue, so the
+// screen stays bright and the colour stays meaningful.
+//
+// The base is DESIGN.md (Atlassian adapted). The departures this app
+// makes on purpose are listed in DESIGN.md under "Airy revamp".
 
 export const theme = {
   colors: {
-    // Paper canvas: the page is warm off-white, cards are white.
-    // Reverses DESIGN.md's "white page, bordered cards" rule on
-    // purpose: on a phone with photo cards, the slightly warm page
-    // separates chrome from content, and white cards read as the
-    // objects on top of it.
-    paper: '#F4F1EA',
+    // Canvas is a warm near-white, cards are pure white. The tiny
+    // warmth is what stops a white card on a white page disappear.
+    canvas: '#FAF9F6',
     surface: '#FFFFFF',
-    surfaceSunken: '#EEEAE1',
-    // Ink chrome: navbar, the dark Home hero, and the wizard band.
-    ink950: '#0B0C0E',
-    ink900: '#14161A',
-    ink700: '#2B2F36',
-    ink600: '#3A3F46',
-    ink500: '#5B6068',
-    // Text on paper and surface. ink700 is 12.6:1 on white, ink500
-    // 6.2:1: both clear AA for body copy. ink400 is for placeholder
-    // and disabled text only, never prose.
-    text: '#14161A',
-    textSubtle: '#454A52',
-    textSubtlest: '#5B6068',
-    textMuted: '#767C85',
-    textDisabled: '#9AA0A8',
+    surfaceSunken: '#F3F1EC',
+    field: '#F3F1EC',
+    // Text: warm near-black, never pure black.
+    text: '#1E1C19',
+    textSubtle: '#5E5A53',
+    textMuted: '#8C877E',
+    textDisabled: '#A8A29A',
     textInverse: '#FFFFFF',
-    onInk: '#F7F5F0',
-    onInkSubtle: '#B4B9C1',
-    onInkMuted: '#8D939C',
-    textSelected: '#1868DB',
-    // Borders on paper and on white. hairline is the one-pixel
-    // divider; onInkHairline is the same idea on ink.
-    hairline: '#E7E3DA',
-    border: '#E7E3DA',
-    borderBold: '#7D818A',
-    borderInput: '#8C8F97',
-    borderFocused: '#4688EC',
-    borderSelected: '#1868DB',
-    onInkHairline: '#2A2E35',
-    link: '#1868DB',
+    // Brand: the one action colour.
     brand: '#1868DB',
+    brandPressed: '#1257BC',
+    brandSoft: '#EAF2FE',
+    link: '#1868DB',
     backgroundBrandBold: '#1868DB',
-    backgroundSelected: '#E9F2FE',
-    blanket: '#050C1F75',
-    // Semantic roles. Each role means one thing in the app; never
-    // use an accent colour as a stand-in for a role. Vivid colour
-    // is reserved for these: safety status and brand actions.
+    backgroundSelected: '#EAF2FE',
+    borderSelected: '#1868DB',
+    // Lines are used sparingly: one hairline under a bar, a divider
+    // inside a list. Cards lift with shadow, not border.
+    border: '#EFECE6',
+    hairline: '#EFECE6',
+    borderStrong: '#DCD8D0',
+    borderInput: '#E4E0D8',
+    borderFocused: '#1868DB',
+    textSelected: '#1868DB',
+    // Photo scrims only: auth screens and the plan hero put white
+    // text on a photo, so the photo needs a wash. This is not a UI
+    // surface, and it never fills a card or a control.
+    blanket: '#0A1120',
+    // Semantic roles. Vivid colour means one thing only: safety.
     danger: {
       background: '#FFECEB',
       backgroundBold: '#C9372C',
@@ -66,7 +57,6 @@ export const theme = {
     },
     warning: {
       background: '#FFF5DB',
-      // Warning bold is light yellow, so text on it stays dark.
       backgroundBold: '#FBC828',
       text: '#9E4C00',
       textBolder: '#693200',
@@ -92,40 +82,40 @@ export const theme = {
     },
   },
   typography: {
-    // Display is the new top of the ramp: screen titles, the Home
-    // greeting and the wizard question. Tight tracking at this size
-    // is what makes a big headline read as designed rather than
-    // merely large.
+    // Display leads a screen. Tight tracking at this size is what
+    // makes a big headline read as designed rather than merely large.
     display: {
-      fontSize: 40,
+      fontSize: 34,
       fontWeight: '700' as const,
-      lineHeight: 44,
-      letterSpacing: -1,
+      lineHeight: 40,
+      letterSpacing: -0.8,
     },
-    // The wizard question sits between display and screen title: big
-    // enough to lead a step, small enough that the longest question
-    // stays under two lines on a 320pt phone. Measured, not guessed:
-    // 40pt wrapped "Where are you starting from?" onto three lines
-    // in the band at 320pt wide.
+    // The wizard question: big, but short enough to stay on two
+    // lines at 320pt wide.
     question: {
-      fontSize: 32,
+      fontSize: 28,
       fontWeight: '700' as const,
-      lineHeight: 38,
-      letterSpacing: -0.6,
+      lineHeight: 34,
+      letterSpacing: -0.5,
     },
+    sectionTitle: { fontSize: 21, fontWeight: '600' as const, lineHeight: 27 },
+    heading: { fontSize: 18, fontWeight: '600' as const, lineHeight: 24 },
     // Body is 17pt, not the web system's 14px: the minimum readable
     // body size on a phone, per Apple HIG and DESIGN.md.
-    screenTitle: { fontSize: 28, fontWeight: '700' as const, lineHeight: 34 },
-    sectionTitle: { fontSize: 22, fontWeight: '600' as const, lineHeight: 28 },
-    heading: { fontSize: 20, fontWeight: '600' as const, lineHeight: 25 },
     body: { fontSize: 17, fontWeight: '400' as const, lineHeight: 25 },
     bodySmall: { fontSize: 15, fontWeight: '400' as const, lineHeight: 22 },
-    secondary: { fontSize: 15, fontWeight: '400' as const, lineHeight: 20 },
-    caption: { fontSize: 12, fontWeight: '400' as const, lineHeight: 16 },
+    secondary: { fontSize: 15, fontWeight: '400' as const, lineHeight: 21 },
+    // A caption that labels a small control or a field.
+    label: {
+      fontSize: 13,
+      fontWeight: '600' as const,
+      lineHeight: 18,
+      letterSpacing: 0.1,
+    },
+    caption: { fontSize: 12, fontWeight: '400' as const, lineHeight: 17 },
     buttonLabel: { fontSize: 17, fontWeight: '600' as const, lineHeight: 22 },
     metric: { fontSize: 28, fontWeight: '700' as const, lineHeight: 32 },
-    metricLarge: { fontSize: 36, fontWeight: '700' as const, lineHeight: 40 },
-    metricInk: { fontSize: 40, fontWeight: '700' as const, lineHeight: 44 },
+    metricLarge: { fontSize: 34, fontWeight: '700' as const, lineHeight: 38 },
   },
   spacing: {
     space050: 4,
@@ -142,37 +132,48 @@ export const theme = {
     medium: 6,
     large: 8,
     xlarge: 12,
-    // Two surface radii replace the old four families (8 cards, 16-20
-    // Home, 28 auth, 36 navbar). surface is every card, hero, sheet
-    // and modal; control is every button, input and chip.
-    surface: 24,
-    control: 12,
-    // Pills and avatars: a number larger than any element, so the
-    // ends are fully round.
+    // Two surface radii plus pill. Cards and sheets are 20; inputs
+    // and compact controls 14; buttons and chips are pills.
+    surface: 20,
+    control: 14,
     full: 999,
   },
   elevation: {
-    // Two shadows, from ink. raised is the in-page lift, overlay is
-    // for the floating bar and anything above a blanket. Rendering
-    // is per platform: iOS shadow tokens, Android elevation.
-    raised: {
-      color: '#14161A',
+    // Soft, warm shadows instead of borders. Every card uses card;
+    // the floating bar and sheets use overlay. Both are low opacity
+    // with a large blur, which is what reads as "soft" on a phone.
+    card: {
+      color: '#3A3427',
       opacity: 0.07,
-      radius: 12,
-      offsetY: 4,
+      radius: 20,
+      offsetY: 10,
       elevation: 3,
     },
+    control: {
+      color: '#3A3427',
+      opacity: 0.06,
+      radius: 14,
+      offsetY: 6,
+      elevation: 2,
+    },
+    // A coloured shadow under the primary button. This is the one
+    // bold shadow in the app and it is why the button feels raised.
+    brand: {
+      color: '#1868DB',
+      opacity: 0.3,
+      radius: 22,
+      offsetY: 10,
+      elevation: 6,
+    },
     overlay: {
-      color: '#0B0C0E',
-      opacity: 0.24,
-      radius: 20,
-      offsetY: 12,
-      elevation: 12,
+      color: '#2A251C',
+      opacity: 0.16,
+      radius: 32,
+      offsetY: 16,
+      elevation: 16,
     },
   },
   motion: {
-    // Milliseconds, from DESIGN.md. Ease-out for entrances, ease-in for
-    // exits; transform and opacity only, never layout properties.
     duration: {
       instant: 0,
       xxshort: 50,
@@ -183,34 +184,19 @@ export const theme = {
       xlong: 400,
       xxlong: 600,
     },
-    // Press feedback: a small scale, not opacity alone. Discrete
-    // enough to feel alive, small enough not to wobble a list.
     pressScale: 0.97,
-    // Stagger for list entrances. 40ms per row keeps a screen of
-    // cards under 400ms in total.
     stagger: 40,
   },
   // Reference-driven auth values. The login and signup cards
   // replicate a reference design the user shared, so these numbers
-  // come from that reference, not from the Atlassian tokens above.
-  // The 28px card radius and the caps letter-spaced heading are
-  // deliberate deviations from DESIGN.md; the pill button keeps
-  // brand blue, never warning amber. The button straddles the
-  // card's bottom edge: it is 56 tall and overlaps the edge by 28,
-  // half its height, so the link below the card needs a top margin
-  // of 52 (28 to clear the button's lower half, then a 24 gap). The
-  // fields are 80% of the card width, centred, as in the reference.
-  // The title-area logo is the original blue mark with a transparent
-  // background (assets/images/logo-mark.png), rendered directly on
-  // the photo with no tile or card around it. The auth card keeps
-  // its reference 28 radius even though cards elsewhere now use 24:
-  // the user asked for the auth screens to stay as the reference
-  // drew them.
+  // come from that reference, not from the tokens above. The fields
+  // are 80% of the card width, centred. The button straddles the
+  // card's bottom edge: 56 tall, overlapping by 28, so the link
+  // below needs a 52 top margin.
   auth: {
-    cardRadius: 28,
+    cardRadius: 20,
     cardPadding: 24,
     fieldHeight: 56,
-    fieldRadius: 12,
     fieldIconSize: 36,
     fieldIconGlyph: 20,
     fieldWidth: '80%' as const,
@@ -222,91 +208,48 @@ export const theme = {
     headingFontSize: 15,
     headingLetterSpacing: 2,
   },
-  // Reference-driven bottom tab bar values, from the Dribbble "Tab
-  // Menu" shot the user picked (shot 16023628 by Mater Agency): a
-  // floating dark pill bar, not full-width, with a raised circular
-  // disc for the active tab that sinks, travels along the top edge
-  // as a blob, and rises at the new tab. The bar is now the ink
-  // chrome token rather than a bespoke near-black, and the inactive
-  // icon and label colours are the on-ink muted tokens rather than
-  // a bespoke olive, so the bar belongs to the same palette as the
-  // rest of the app. The disc travels on a critically damped
-  // spring, so it settles without overshooting. The disc is brand
-  // blue, never the reference lime: lime is not in our system.
-  // Labels sit under the icons, where the reference has icons only:
-  // the user asked for labels.
+  // The floating bar: white pill with a soft shadow, the active tab
+  // marked with a light brand pill behind its icon and label rather
+  // than a travelling disc. Light, quiet, and it never competes with
+  // page content.
   tabs: {
-    barHeight: 72,
+    barHeight: 66,
     barMarginHorizontal: 16,
     barMarginBottom: 16,
-    barRadius: 36,
-    iconSize: 24,
-    iconActiveSize: 28,
-    labelFontSize: 12,
-    discSize: 56,
-    discRestOffset: 14,
-    discSink: 24,
-    // Disc spring: critically damped, so the disc moves to the new
-    // tab and rises without overshooting or vibrating back and
-    // forth. Damping ratio = damping / (2 * sqrt(stiffness * mass)),
-    // mass 1 (the Reanimated default): 28 / (2 * sqrt(200)) = 0.99.
-    discSpring: { damping: 28, stiffness: 200 },
-    dipHalfWidth: 34,
-    dipRestDepth: 12,
-    dipTravelDepth: 6,
-    // Content under the bar needs this much bottom padding so the
-    // last row is never hidden behind the floating bar.
-    contentBottomPadding: 120,
-    // The scrim behind the bar: content fades out under the
-    // floating bar instead of colliding with it at full contrast.
-    scrimHeight: 140,
+    iconSize: 22,
+    labelFontSize: 11,
+    activePillPaddingH: 14,
+    activePillPaddingV: 6,
+    activePillRadius: 18,
+    contentBottomPadding: 112,
+    scrimHeight: 130,
   },
-  // Home layout values. The hero is the dark conditions card the
-  // user asked for: photo, scrim, the upcoming trip and its safety
-  // status, over ink chrome. Trip cards sit on paper as white
-  // surfaces with the raised shadow.
+  // Home layout values.
   home: {
     avatarSize: 44,
-    heroHeight: 264,
-    heroScrimOpacity: 0.62,
-    tripCardRadius: 24,
-    tripPhotoWidth: 88,
-    headerGap: 20,
+    nextTripPhotoHeight: 168,
+    tripPhotoSize: 76,
+    headerGap: 18,
   },
-  // Trip setup wizard values, from the user's flow plan: one
-  // question per screen, a progress bar at the top, a back arrow,
-  // and a Next button at the bottom that stays grey until the
-  // question is answered. The Ink band at the top carries the step
-  // number and the question on ink chrome, so each step opens with
-  // the same strong header instead of a plain white page.
+  // Trip setup wizard values. One question per screen, a light step
+  // header, and a Next button pinned at the bottom.
   wizard: {
-    bandMinHeight: 240,
-    bandRadius: 28,
-    bandPadding: 20,
-    progressTrackHeight: 3,
+    progressTrackHeight: 4,
     contentBottomPadding: 96,
     dropdownFieldHeight: 56,
-    dropdownOptionHeight: 48,
-    dropdownListMaxHeight: 240,
+    dropdownOptionHeight: 56,
+    dropdownListMaxHeight: 400,
+    sheetMaxHeightRatio: 0.72,
     calendarDayHeight: 48,
-    // Step 4 interest chips: pill toggles, 48 tall like every other
-    // touch target, so a tap lands on the chip and not the gap.
     interestChipMinHeight: 48,
-    // Step 3 destination cards: the photo is 112 tall in a
-    // 2-column grid, so a card is about 160 wide on a narrow
-    // phone and all 9 fit in a short scroll.
     destinationPhotoHeight: 112,
-    // Step 5 budget slider: the track is 8 tall, the thumb a 28
-    // circle, and the whole slider row is 48 tall so the hit
-    // area is the minimum touch target. The traveller counter
-    // buttons are 48 square for the same reason.
-    budgetSliderTrackHeight: 8,
-    budgetSliderThumbSize: 28,
+    budgetSliderTrackHeight: 6,
+    budgetSliderThumbSize: 26,
     budgetSliderHitHeight: 48,
-    travelerCounterButtonSize: 48,
+    travelerCounterButtonSize: 52,
     nextButtonHeight: 56,
-    nextDisabledBackground: '#C9C4B8',
-    nextDisabledText: '#6B665C',
+    nextDisabledBackground: '#EEEAE3',
+    nextDisabledText: '#6F6A62',
   },
 } as const;
 

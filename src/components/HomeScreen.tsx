@@ -126,7 +126,7 @@ export default function HomeScreen({
                       <Ionicons
                         name="person-outline"
                         size={22}
-                        color={theme.colors.onInk}
+                        color={theme.colors.brand}
                       />
                     ) : (
                       <Text style={styles.avatarText}>{initials}</Text>
@@ -221,7 +221,7 @@ function TripRow({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.paper,
+    backgroundColor: theme.colors.canvas,
   },
   fade: {
     flex: 1,
@@ -270,14 +270,14 @@ const styles = StyleSheet.create({
     ...theme.typography.display,
     color: theme.colors.text,
   },
-  // Ink disc: the avatar is decoration, since the greeting already
-  // names the user, so it can be the strongest small shape without
-  // competing with the greeting.
+  // A soft brand-tinted disc with white initials would vanish on a
+  // light avatar, so the avatar is a light surface with brand text:
+  // quiet next to the greeting, which is the loudest thing here.
   avatar: {
     width: theme.home.avatarSize,
     height: theme.home.avatarSize,
     borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.ink900,
+    backgroundColor: theme.colors.brandSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
     fontSize: theme.typography.body.fontSize,
     fontWeight: '600',
     lineHeight: theme.typography.body.lineHeight,
-    color: theme.colors.onInk,
+    color: theme.colors.brand,
   },
   body: {
     ...theme.typography.body,

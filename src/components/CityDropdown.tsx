@@ -4,15 +4,17 @@ import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../theme';
 import { START_CITIES } from '../types/trip-setup';
 import type { StartCity } from '../types/trip-setup';
+import BottomSheet from './BottomSheet';
 
-// The start-city dropdown for setup step 1: a custom component,
-// no new package. Tap the field to open the list of the 10 cities
-// in the order the user gave; tap a city to select it and the list
-// closes. The list shows five cities at a time and scrolls for
-// the rest, so it fits a narrow phone. The field follows the
-// TextField recipe: a visible label sits above it (in
-// StartCityStep), the placeholder is a hint only, and the open
-// field takes the 2px focus ring.
+// The start-city field for setup step 1: a filled field that shows
+// the pick and opens a bottom sheet with the 10 cities. The list
+// appears over the page, not inside it, so opening it never pushes
+// the rest of the form down, which is what the old inline dropdown
+// did and what made it feel dated.
+//
+// The field keeps its accessible name and its expanded state, and
+// the rows keep their testIDs, so behaviour for assistive tech and
+// for the tests is unchanged.
 type CityDropdownProps = {
   value: StartCity | null;
   onSelect: (city: StartCity) => void;
@@ -30,9 +32,8 @@ export default function CityDropdown({ value, onSelect }: CityDropdownProps) {
   );
 
   const renderCity = useCallback(
-    ({ item, index }: { item: StartCity; index: number }) => {
+    ({ item }: { item: StartCity }) => {
       const selected = item === value;
-      const last = index === START_CITIES.length - 1;
       return (
         <Pressable
           testID={`city-option-${item.toLowerCase()}`}
@@ -40,17 +41,20 @@ export default function CityDropdown({ value, onSelect }: CityDropdownProps) {
           accessibilityLabel={item}
           accessibilityState={{ selected }}
           onPress={() => handleSelect(item)}
-          style={[styles.option, last ? styles.optionLast : null]}
+          style={({ pressed }) => [
+            styles.option,
+            pressed ? styles.optionPressed : null,
+          ]}
         >
-          <Text style={selected ? styles.optionTextSelected : styles.optionText}>
-            {item}
-          </Text>
+          <Text style={styles.optionText}>{item}</Text>
           {selected ? (
-            <Ionicons
-              name="checkmark"
-              size={24}
-              color={theme.colors.textSelected}
-            />
+            <View style={styles.check}>
+              <Ionicons
+                name="checkmark"
+                size={16}
+                color={theme.colors.textInverse}
+              />
+            </View>
           ) : null}
         </Pressable>
       );
@@ -65,8 +69,11 @@ export default function CityDropdown({ value, onSelect }: CityDropdownProps) {
         accessibilityRole="button"
         accessibilityLabel="Start city"
         accessibilityState={{ expanded: open }}
-        onPress={() => setOpen((wasOpen) => !wasOpen)}
-        style={[styles.field, open ? styles.fieldOpen : null]}
+        onPress={() => setOpen(true)}
+        style={({ pressed }) => [
+          styles.field,
+          pressed ? styles.fieldPressed : null,
+        ]}
       >
         <Text
           testID="city-dropdown-value"
@@ -75,89 +82,83 @@ export default function CityDropdown({ value, onSelect }: CityDropdownProps) {
           {value ?? 'Choose your city'}
         </Text>
         <Ionicons
-          name={open ? 'chevron-up' : 'chevron-down'}
-          size={24}
-          color={theme.colors.textSubtle}
+          name="chevron-down"
+          size={20}
+          color={theme.colors.textMuted}
         />
       </Pressable>
-      {open ? (
-        <View style={styles.listCard}>
-          <FlatList
-            testID="city-options"
-            data={START_CITIES}
-            keyExtractor={(city) => city}
-            renderItem={renderCity}
-            style={styles.list}
-          />
-        </View>
-      ) : null}
+
+      <BottomSheet
+        visible={open}
+        title="Start city"
+        onClose={() => setOpen(false)}
+        testID="city-options"
+      >
+        <FlatList
+          data={START_CITIES}
+          keyExtractor={(city) => city}
+          renderItem={renderCity}
+          style={styles.list}
+          contentContainerStyle={styles.listContent}
+        />
+      </BottomSheet>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  // A filled field, not an outlined one: a warm grey well with no
+  // border, which is the current pattern and the reason it reads as
+  // an input rather than a button.
   field: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     minHeight: theme.wizard.dropdownFieldHeight,
     paddingHorizontal: theme.spacing.space200,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.borderInput,
+    backgroundColor: theme.colors.field,
     borderRadius: theme.radius.control,
   },
-  fieldOpen: {
-    borderWidth: 2,
-    borderColor: theme.colors.borderFocused,
+  fieldPressed: {
+    backgroundColor: theme.colors.surfaceSunken,
   },
   fieldText: {
     ...theme.typography.body,
+    fontWeight: '500',
     color: theme.colors.text,
   },
   placeholder: {
     ...theme.typography.body,
-    color: theme.colors.textSubtlest,
-  },
-  // The open list is a sheet over the page: its own border and the
-  // raised shadow, so it never looks like part of the field.
-  listCard: {
-    marginTop: theme.spacing.space100,
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.hairline,
-    borderRadius: theme.radius.control,
-    overflow: 'hidden',
-    shadowColor: theme.elevation.raised.color,
-    shadowOpacity: theme.elevation.raised.opacity,
-    shadowRadius: theme.elevation.raised.radius,
-    shadowOffset: { width: 0, height: theme.elevation.raised.offsetY },
-    elevation: theme.elevation.raised.elevation,
+    color: theme.colors.textMuted,
   },
   list: {
     maxHeight: theme.wizard.dropdownListMaxHeight,
+  },
+  listContent: {
+    paddingHorizontal: theme.spacing.space150,
+    paddingBottom: theme.spacing.space200,
   },
   option: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     minHeight: theme.wizard.dropdownOptionHeight,
-    paddingHorizontal: theme.spacing.space200,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.hairline,
+    paddingHorizontal: theme.spacing.space150,
+    borderRadius: theme.radius.control,
   },
-  // The last row needs no divider: the card's own border is
-  // already there.
-  optionLast: {
-    borderBottomWidth: 0,
+  optionPressed: {
+    backgroundColor: theme.colors.field,
   },
   optionText: {
     ...theme.typography.body,
     color: theme.colors.text,
   },
-  optionTextSelected: {
-    ...theme.typography.body,
-    fontWeight: '600',
-    color: theme.colors.textSelected,
+  check: {
+    width: 24,
+    height: 24,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.brand,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

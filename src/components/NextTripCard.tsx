@@ -2,95 +2,83 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../theme';
 import type { SavedTrip } from '../types/trip';
+import ShadowCard from './ShadowCard';
 import StatusLozenge from './StatusLozenge';
 import { TRIP_PHOTOS } from './tripPhotos';
 
-// The next trip, as a dark display card at the top of Home. This is
-// the app's promise in one glance: where the trip goes, when, and
-// how safe those dates are.
+// The next trip, as a white card with a photo across the top and a
+// soft shadow under the whole card. The photo carries the trip's
+// identity, the safety lozenge sits on the photo as a frosted pill,
+// and the dates and length are stated once underneath. It is the
+// most important card on Home, so it is the largest.
 //
-// It is deliberately NOT the plan button. It used to carry the whole
-// hero as a tap target labelled "Plan a trip" even when it showed a
-// trip, which made the card's job ambiguous and left "Plan a trip"
-// with no visible control of its own. Now the card shows the trip
-// and opens it (onPress is optional, so a card with nowhere to go
-// never looks tappable); the always-visible plan button lives in
-// HomeScreen above this card.
-//
-// With no trip, the card shows the empty version: same dark surface
-// and photo, a headline instead of a trip, no tap target.
+// It is deliberately NOT the plan button: the card opens the trip,
+// and the plan action has its own button under the greeting. With
+// no trip, the card is a designed empty card that says so, with no
+// photograph and no tap target.
 type NextTripCardProps = {
   trip?: SavedTrip;
   onPress?: () => void;
 };
 
 export default function NextTripCard({ trip, onPress }: NextTripCardProps) {
-  const hasTrip = trip !== undefined;
+  if (trip === undefined) {
+    return (
+      <ShadowCard testID="next-trip-card" padding={0} style={styles.card}>
+        <View style={styles.emptyBody}>
+          <View style={styles.emptyIcon} accessibilityElementsHidden>
+            <Ionicons
+              name="map-outline"
+              size={22}
+              color={theme.colors.brand}
+            />
+          </View>
+          <Text style={styles.emptyTitle}>No trip planned yet</Text>
+          <Text style={styles.emptyMeta}>
+            Plan one and SafeSafar checks the roads before you go.
+          </Text>
+        </View>
+      </ShadowCard>
+    );
+  }
 
   const content = (
     <>
-      <Image
-        testID={hasTrip ? `trip-photo-${trip.id}` : undefined}
-        source={
-          hasTrip
-            ? TRIP_PHOTOS[trip.photo]
-            : require('../../assets/images/login-background.jpg')
-        }
-        resizeMode="cover"
-        style={styles.photo}
-        importantForAccessibility="no"
-        accessibilityElementsHidden
-      />
-      <View style={styles.scrim} />
-
-      <View style={styles.topRow}>
-        {hasTrip ? (
-          <StatusLozenge safety={trip.safety} tone="ink" testID={`trip-safety-${trip.id}`} />
-        ) : (
-          <View style={styles.eyebrow}>
-            <Ionicons
-              name="compass-outline"
-              size={14}
-              color={theme.colors.onInkSubtle}
-            />
-            <Text style={styles.eyebrowText}>SafeSafar</Text>
-          </View>
-        )}
-        {hasTrip && onPress !== undefined ? (
-          <View style={styles.chevron}>
-            <Ionicons
-              name="arrow-forward"
-              size={20}
-              color={theme.colors.ink950}
-            />
-          </View>
-        ) : null}
+      <View style={styles.photoWrap}>
+        <Image
+          testID={`trip-photo-${trip.id}`}
+          source={TRIP_PHOTOS[trip.photo]}
+          resizeMode="cover"
+          style={styles.photo}
+          importantForAccessibility="no"
+          accessibilityElementsHidden
+        />
+        <View style={styles.lozengeWrap}>
+          <StatusLozenge
+            safety={trip.safety}
+            tone="photo"
+            testID={`trip-safety-${trip.id}`}
+          />
+        </View>
       </View>
-
-      <View style={styles.bottom}>
-        <Text style={styles.kicker}>
-          {hasTrip ? 'Next trip' : 'Nothing planned yet'}
-        </Text>
+      <View style={styles.body}>
+        <Text style={styles.kicker}>Next trip</Text>
         <Text style={styles.title} numberOfLines={2}>
-          {hasTrip ? trip.places : 'Your next trip starts here'}
+          {trip.places}
         </Text>
         <Text style={styles.meta}>
-          {hasTrip
-            ? `${trip.dates} · ${trip.days} days`
-            : 'Pick a city, dates and places. We check the roads for you.'}
+          {`${trip.dates} · ${trip.days} days`}
         </Text>
-        {hasTrip ? (
-          <Text style={styles.sampleNote}>Safety checks are sample data</Text>
-        ) : null}
+        <Text style={styles.sampleNote}>Safety checks are sample data</Text>
       </View>
     </>
   );
 
-  if (!hasTrip || onPress === undefined) {
+  if (onPress === undefined) {
     return (
-      <View testID="next-trip-card" style={styles.card}>
+      <ShadowCard testID="next-trip-card" padding={0} style={styles.card}>
         {content}
-      </View>
+      </ShadowCard>
     );
   }
 
@@ -102,6 +90,7 @@ export default function NextTripCard({ trip, onPress }: NextTripCardProps) {
       onPress={onPress}
       style={({ pressed }) => [
         styles.card,
+        styles.cardShadow,
         pressed ? styles.cardPressed : null,
       ]}
     >
@@ -112,81 +101,74 @@ export default function NextTripCard({ trip, onPress }: NextTripCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    height: theme.home.heroHeight,
-    borderRadius: theme.radius.surface,
     overflow: 'hidden',
-    backgroundColor: theme.colors.ink950,
-    shadowColor: theme.elevation.overlay.color,
-    shadowOpacity: theme.elevation.overlay.opacity,
-    shadowRadius: theme.elevation.overlay.radius,
-    shadowOffset: { width: 0, height: theme.elevation.overlay.offsetY },
-    elevation: theme.elevation.overlay.elevation,
+  },
+  cardShadow: {
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.surface,
+    shadowColor: theme.elevation.card.color,
+    shadowOpacity: theme.elevation.card.opacity,
+    shadowRadius: theme.elevation.card.radius,
+    shadowOffset: { width: 0, height: theme.elevation.card.offsetY },
+    elevation: theme.elevation.card.elevation,
   },
   cardPressed: {
     transform: [{ scale: 0.985 }],
   },
+  photoWrap: {
+    height: theme.home.nextTripPhotoHeight,
+    backgroundColor: theme.colors.surfaceSunken,
+  },
   photo: {
-    ...StyleSheet.absoluteFill,
+    width: '100%',
+    height: '100%',
   },
-  scrim: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: theme.colors.ink950,
-    opacity: theme.home.heroScrimOpacity,
+  lozengeWrap: {
+    position: 'absolute',
+    top: theme.spacing.space150,
+    left: theme.spacing.space150,
   },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-    padding: theme.home.headerGap,
-  },
-  eyebrow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.space050,
-    backgroundColor: theme.colors.ink700,
-    borderWidth: 1,
-    borderColor: theme.colors.ink500,
-    borderRadius: theme.radius.full,
-    paddingVertical: theme.spacing.space050,
-    paddingHorizontal: theme.spacing.space100,
-  },
-  eyebrowText: {
-    fontSize: theme.typography.caption.fontSize,
-    fontWeight: '600',
-    lineHeight: theme.typography.caption.lineHeight,
-    color: theme.colors.onInk,
-  },
-  chevron: {
-    width: 40,
-    height: 40,
-    borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.onInk,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  bottom: {
-    marginTop: 'auto',
-    padding: theme.home.headerGap,
-    paddingTop: theme.spacing.space100,
+  body: {
+    padding: theme.spacing.space200,
   },
   kicker: {
-    ...theme.typography.caption,
-    fontWeight: '600',
-    color: theme.colors.onInkSubtle,
-    marginBottom: theme.spacing.space050,
+    ...theme.typography.label,
+    color: theme.colors.textMuted,
   },
   title: {
     ...theme.typography.sectionTitle,
-    color: theme.colors.onInk,
+    color: theme.colors.text,
+    marginTop: theme.spacing.space050,
   },
   meta: {
     ...theme.typography.secondary,
-    color: theme.colors.onInkSubtle,
+    color: theme.colors.textSubtle,
     marginTop: theme.spacing.space050,
   },
   sampleNote: {
     ...theme.typography.caption,
-    color: theme.colors.onInkMuted,
+    color: theme.colors.textMuted,
     marginTop: theme.spacing.space100,
+  },
+  emptyBody: {
+    padding: theme.spacing.space300,
+    gap: theme.spacing.space050,
+  },
+  emptyIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.brandSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: theme.spacing.space100,
+  },
+  emptyTitle: {
+    ...theme.typography.heading,
+    color: theme.colors.text,
+  },
+  emptyMeta: {
+    ...theme.typography.bodySmall,
+    color: theme.colors.textSubtle,
   },
 });

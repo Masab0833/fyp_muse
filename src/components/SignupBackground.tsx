@@ -15,7 +15,7 @@ import { theme } from '../theme';
 // ImageBackground is deprecated in this React Native version, so this
 // is a View with an absolutely positioned Image instead, which is the
 // replacement the deprecation message itself points to.
-const SCRIM_OPACITY = 0.7;
+const SCRIM_OPACITY = 0.45;
 
 type SignupBackgroundProps = {
   children: ReactNode;
