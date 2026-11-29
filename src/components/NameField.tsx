@@ -73,6 +73,11 @@ const styles = StyleSheet.create({
     ...theme.typography.body,
     color: theme.colors.text,
     flex: 1,
+    // As in PasswordField: without minWidth 0 the input cannot shrink
+    // below its longest word, so a long typed name would push the
+    // input itself past the field border on a narrow phone. With it
+    // the text scrolls inside the input instead.
+    minWidth: 0,
     minHeight: theme.auth.fieldHeight,
   },
   inputFocused: {

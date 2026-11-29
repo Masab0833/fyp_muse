@@ -12,7 +12,11 @@ import FieldIcon from './FieldIcon';
 // from DESIGN.md's label rule, and the field keeps its accessible name
 // through accessibilityLabel instead. The toggle is plain text, not a
 // drawn eye: a word is clearer than a shape here. Owns its own focus
-// ring and visibility state.
+// ring and visibility state. The input carries minWidth 0 so it can
+// shrink below the width of its own text: Yoga gives a flex item an
+// automatic minimum size equal to its longest word, so without it the
+// input never gets narrower than "Password" and on a narrow phone the
+// toggle, which cannot shrink, is pushed out past the field border.
 type PasswordFieldProps = {
   value: string;
   onChangeText: (value: string) => void;
@@ -88,6 +92,11 @@ const styles = StyleSheet.create({
     ...theme.typography.body,
     color: theme.colors.text,
     flex: 1,
+    // See the file comment: without minWidth 0 the input cannot
+    // shrink below its longest word, and the toggle is pushed out of
+    // the field on a narrow phone. With it the typed text scrolls
+    // inside the input instead, as a single-line input should.
+    minWidth: 0,
     minHeight: theme.auth.fieldHeight,
   },
   inputFocused: {
@@ -98,6 +107,10 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.danger.border,
   },
   toggle: {
+    // The toggle never compresses: it keeps its 48pt touch target
+    // and the input absorbs all shrinking, so the toggle always stays
+    // inside the field.
+    flexShrink: 0,
     minWidth: 48,
     minHeight: 48,
     alignItems: 'center',

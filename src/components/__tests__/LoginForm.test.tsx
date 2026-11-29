@@ -137,6 +137,25 @@ describe('LoginForm', () => {
     expect(getByText('Hide')).toBeTruthy();
   });
 
+  it('keeps the password toggle inside the field on a narrow phone', async () => {
+    const { getByTestId } = await renderForm();
+    // Seen on the user's phone: the Show toggle sat half outside the
+    // password field's right border. The cause is Yoga's automatic
+    // minimum size: a flex item cannot shrink below its longest word,
+    // so without minWidth 0 the input never gets narrower than
+    // "Password" and the toggle, which cannot shrink, is pushed out.
+    // The input must be allowed to shrink to nothing (typed text
+    // scrolls inside it); the toggle keeps its 48pt touch target
+    // and never compresses.
+    const field = getByTestId('password-field');
+    const fieldStyle = StyleSheet.flatten(field.props.style);
+    expect(fieldStyle.minWidth).toBe(0);
+    const toggle = getByTestId('password-toggle');
+    const toggleStyle = StyleSheet.flatten(toggle.props.style);
+    expect(toggleStyle.flexShrink).toBe(0);
+    expect(toggleStyle.minWidth).toBe(48);
+  });
+
   it('sends new users to the signup screen', async () => {
     const { getByTestId, onCreateAccount } = await renderForm();
     await fireEvent.press(getByTestId('create-account-link'));

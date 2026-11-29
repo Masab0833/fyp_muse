@@ -138,6 +138,44 @@ export const theme = {
     headingFontSize: 15,
     headingLetterSpacing: 2,
   },
+  // Reference-driven bottom tab bar values, from the Dribbble "Tab
+  // Menu" shot the user picked (shot 16023628 by Mater Agency): a
+  // floating dark pill bar, not full-width, with a raised circular
+  // disc for the active tab that sinks, travels along the top edge
+  // as a blob, and pops up at the new tab. Two deliberate deviations
+  // from DESIGN.md, both user-approved: the bar is near-black on a
+  // light-theme app (the reference colour), and the disc travels with
+  // a springy overshoot, where DESIGN.md bans bounce and elastic
+  // easing in product UI. The disc is brand blue, never the
+  // reference lime: lime is not in our system. Labels sit under the
+  // icons, where the reference has icons only: the user asked for
+  // labels. The bar height includes the labels; the disc is 56 wide
+  // and its centre rests 14 above the bar's top edge, so 14 of it
+  // sits in the cradle dip. The dip is 12 deep when the disc rests
+  // and 6 deep while it travels.
+  tabs: {
+    barHeight: 72,
+    barMarginHorizontal: 16,
+    barMarginBottom: 16,
+    barBackground: '#0F110C',
+    barRadius: 36,
+    iconSize: 24,
+    iconActiveSize: 28,
+    labelFontSize: 12,
+    iconInactive: '#A8AD95',
+    labelInactive: '#A8AD95',
+    iconActive: '#FFFFFF',
+    labelActive: '#FFFFFF',
+    discSize: 56,
+    discRestOffset: 14,
+    discSink: 24,
+    dipHalfWidth: 34,
+    dipRestDepth: 12,
+    dipTravelDepth: 6,
+    // Content under the bar needs this much bottom padding so the
+    // last row is never hidden behind the floating bar.
+    contentBottomPadding: 120,
+  },
 } as const;
 
 export type Theme = typeof theme;
