@@ -231,7 +231,11 @@ describe('HomeScreen', () => {
       ),
     ).toBeTruthy();
     expect(queryByTestId('trip-card-sample-hunza-skardu')).toBeNull();
-    await fireEvent.press(getByTestId('empty-plan-trip-button'));
+    // The empty state does not repeat the primary button: the plan
+    // button above it is the one action, so there is exactly one
+    // "Plan" control on screen and it still works from here.
+    expect(queryByTestId('empty-plan-trip-button')).toBeNull();
+    await fireEvent.press(getByTestId('plan-trip-button'));
     expect(onPlanTrip).toHaveBeenCalledTimes(1);
   });
 

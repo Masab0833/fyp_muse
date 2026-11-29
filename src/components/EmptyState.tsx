@@ -12,8 +12,11 @@ type EmptyStateProps = {
   icon: React.ComponentProps<typeof Ionicons>['name'];
   heading: string;
   body: string;
-  actionLabel: string;
-  onPress: () => void;
+  // Optional: when the screen already shows its primary action
+  // directly above the empty area, repeating the button here would
+  // be two competing primary actions. Omit both props then.
+  actionLabel?: string;
+  onPress?: () => void;
   testID?: string;
   actionTestID?: string;
 };
@@ -34,13 +37,15 @@ export default function EmptyState({
       </View>
       <Text style={styles.heading}>{heading}</Text>
       <Text style={styles.body}>{body}</Text>
-      <View style={styles.action}>
-        <PrimaryButton
-          label={actionLabel}
-          onPress={onPress}
-          testID={actionTestID}
-        />
-      </View>
+      {actionLabel !== undefined && onPress !== undefined ? (
+        <View style={styles.action}>
+          <PrimaryButton
+            label={actionLabel}
+            onPress={onPress}
+            testID={actionTestID}
+          />
+        </View>
+      ) : null}
     </View>
   );
 }

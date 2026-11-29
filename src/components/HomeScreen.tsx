@@ -174,9 +174,6 @@ export default function HomeScreen({
                 icon="map-outline"
                 heading="No trips yet"
                 body="No saved trips yet. Tap Plan a new trip above, and your trip will appear on this screen."
-                actionLabel="Plan a trip"
-                onPress={onPlanTrip}
-                actionTestID="empty-plan-trip-button"
               />
             ) : undefined
           }
