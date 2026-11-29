@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { View as MockView } from 'react-native';
+import { StyleSheet, View as MockView } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
 import {
   afterEach,
@@ -9,6 +9,7 @@ import {
   it,
   jest,
 } from '@jest/globals';
+import { theme } from '../../theme';
 import { AuthProvider, useAuth } from '../../store/AuthContext';
 import { todayLine } from '../../utils/date';
 import HomeScreen from '../HomeScreen';
@@ -176,6 +177,49 @@ describe('HomeScreen', () => {
     expect(getByText('Watch')).toBeTruthy();
   });
 
+  // The user asked for the plan action to be dominant. These two
+  // tests pin it: the control exists for every user, not only when
+  // the list is empty, and it is a blue primary sitting above the
+  // trip cards rather than a text link beside a section title.
+  it('always shows a full-width primary plan button, with or without trips', async () => {
+    const withTrips = await renderScreen({ userId: 'masab' });
+    const primary = withTrips.getByTestId('plan-trip-button');
+    const primaryStyle = StyleSheet.flatten(primary.props.style);
+    expect(primaryStyle.backgroundColor).toBe(
+      theme.colors.backgroundBrandBold,
+    );
+    expect(primaryStyle.minHeight).toBe(theme.wizard.nextButtonHeight);
+    expect(withTrips.getByText('Plan a new trip')).toBeTruthy();
+    await fireEvent.press(primary);
+    expect(withTrips.onPlanTrip).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the plan button above the next trip card in the header', async () => {
+    const { getByTestId, toJSON } = await renderScreen({ userId: 'masab' });
+    const planButton = getByTestId('plan-trip-button');
+    const nextTripCard = getByTestId('next-trip-card');
+    // Walk the rendered tree in order and confirm the button comes
+    // before the card: "dominant" also means "seen first".
+    const order: string[] = [];
+    const visit = (node: unknown): void => {
+      if (node === null || typeof node !== 'object') {
+        return;
+      }
+      const element = node as { props?: { testID?: string }; children?: unknown[] };
+      if (element.props?.testID !== undefined) {
+        order.push(element.props.testID);
+      }
+      for (const child of element.children ?? []) {
+        visit(child);
+      }
+    };
+    visit(toJSON());
+    expect(order.indexOf(planButton.props.testID)).toBeLessThan(
+      order.indexOf(nextTripCard.props.testID),
+    );
+    expect(order).toContain('plan-trip-button');
+  });
+
   it('shows the empty state when there are no trips', async () => {
     const { getByTestId, getByText, queryByTestId, onPlanTrip } =
       await renderScreen({ userId: 'masab', trips: [] });
@@ -183,11 +227,15 @@ describe('HomeScreen', () => {
     expect(getByText('No trips yet')).toBeTruthy();
     expect(
       getByText(
-        'Plan your first one and SafeSafar will check the roads before you go.',
+        'No saved trips yet. Tap Plan a new trip above, and your trip will appear on this screen.',
       ),
     ).toBeTruthy();
     expect(queryByTestId('trip-card-sample-hunza-skardu')).toBeNull();
-    await fireEvent.press(getByTestId('empty-plan-trip-button'));
+    // The empty state does not repeat the primary button: the plan
+    // button above it is the one action, so there is exactly one
+    // "Plan" control on screen and it still works from here.
+    expect(queryByTestId('empty-plan-trip-button')).toBeNull();
+    await fireEvent.press(getByTestId('plan-trip-button'));
     expect(onPlanTrip).toHaveBeenCalledTimes(1);
   });
 

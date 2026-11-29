@@ -67,7 +67,7 @@ export default function RepairPriorityStep({
                   <Ionicons
                     name="checkmark"
                     size={16}
-                    color={theme.colors.ink900}
+                    color={theme.colors.textInverse}
                   />
                 </View>
               ) : null}
@@ -97,15 +97,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.space200,
     paddingVertical: theme.spacing.space200,
     backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.hairline,
-    borderRadius: theme.radius.control,
+    borderRadius: theme.radius.surface,
+    shadowColor: theme.elevation.card.color,
+    shadowOpacity: theme.elevation.card.opacity,
+    shadowRadius: theme.elevation.card.radius,
+    shadowOffset: { width: 0, height: theme.elevation.card.offsetY },
+    elevation: theme.elevation.card.elevation,
   },
-  // The picked card fills with ink: the same treatment as a picked
-  // interest chip, so "picked" looks the same everywhere in the flow.
+  // The picked card takes the brand tint, the same treatment as a
+  // picked interest chip, so "picked" looks the same in the flow.
   cardSelected: {
-    backgroundColor: theme.colors.ink900,
-    borderColor: theme.colors.ink900,
+    backgroundColor: theme.colors.brandSoft,
+    shadowOpacity: 0,
+    elevation: 0,
   },
   cardPressed: {
     transform: [{ scale: theme.motion.pressScale }],
@@ -116,13 +120,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   cardLabelSelected: {
-    color: theme.colors.onInk,
+    color: theme.colors.brand,
   },
   check: {
-    width: 28,
-    height: 28,
+    width: 24,
+    height: 24,
     borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.onInk,
+    backgroundColor: theme.colors.brand,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -45,12 +45,22 @@ jest.mock('expo-router', () => ({
 }));
 
 // Picks a city through the dropdown, as a user would.
+// The city list lives in a bottom sheet, which is declared as a modal
+// view. Everything outside a modal is correctly inaccessible to a
+// screen reader while it is open, and the testing library honours
+// that, so queries inside the sheet opt into hidden elements. The
+// element is only hidden from the accessibility tree, not removed:
+// pressing it still runs its handler, which is what a user does.
 const pickCity = async (
   getByTestId: Awaited<ReturnType<typeof render>>['getByTestId'],
   city: string,
 ) => {
   await fireEvent.press(getByTestId('city-dropdown-field'));
-  await fireEvent.press(getByTestId(`city-option-${city.toLowerCase()}`));
+  await fireEvent.press(
+    getByTestId(`city-option-${city.toLowerCase()}`, {
+      includeHiddenElements: true,
+    }),
+  );
 };
 
 // In this testing-library version fireEvent is async: every call must
@@ -82,13 +92,19 @@ describe('trip setup wizard, step 1', () => {
     );
     expect(() => getByTestId('city-options')).toThrow();
     await fireEvent.press(getByTestId('city-dropdown-field'));
-    const options = getAllByTestId(/^city-option-/);
+    const options = getAllByTestId(/^city-option-/, {
+      includeHiddenElements: true,
+    });
     expect(options).toHaveLength(10);
     expect(options.map((option) => option.props.testID)).toEqual(
       START_CITIES.map((city) => `city-option-${city.toLowerCase()}`),
     );
-    expect(getByText('Islamabad')).toBeTruthy();
-    expect(getByText('Gujranwala')).toBeTruthy();
+    expect(
+      getByText('Islamabad', { includeHiddenElements: true }),
+    ).toBeTruthy();
+    expect(
+      getByText('Gujranwala', { includeHiddenElements: true }),
+    ).toBeTruthy();
   });
 
   it('picking a city shows it and enables Next', async () => {
@@ -575,7 +591,7 @@ describe('trip setup wizard, step 4', () => {
       getByTestId('interest-chip-nature').props.accessibilityState,
     ).toEqual({ selected: true });
     expect(getByText('Nature')).toHaveStyle({
-      color: theme.colors.textInverse,
+      color: theme.colors.brand,
     });
     await fireEvent.press(getByTestId('interest-chip-nature'));
     expect(

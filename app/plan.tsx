@@ -173,7 +173,7 @@ export default function Plan() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.paper,
+    backgroundColor: theme.colors.canvas,
   },
   scroll: {
     flex: 1,
@@ -187,16 +187,19 @@ const styles = StyleSheet.create({
     height: 220,
     borderRadius: theme.radius.surface,
     overflow: 'hidden',
-    backgroundColor: theme.colors.ink950,
+    backgroundColor: theme.colors.surfaceSunken,
     justifyContent: 'flex-end',
   },
   heroPhoto: {
     ...StyleSheet.absoluteFill,
   },
+  // The only place a wash is used: white text on a photo needs a
+  // predictable value underneath it. The wash is on the photo, never
+  // on a UI surface.
   heroScrim: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: theme.colors.ink950,
-    opacity: theme.home.heroScrimOpacity,
+    backgroundColor: theme.colors.blanket,
+    opacity: 0.42,
   },
   heroText: {
     padding: theme.spacing.space300,
@@ -204,16 +207,16 @@ const styles = StyleSheet.create({
   heroKicker: {
     ...theme.typography.caption,
     fontWeight: '600',
-    color: theme.colors.onInkSubtle,
+    color: theme.colors.textInverse,
     marginBottom: theme.spacing.space050,
   },
   heroTitle: {
     ...theme.typography.sectionTitle,
-    color: theme.colors.onInk,
+    color: theme.colors.textInverse,
   },
   heroMeta: {
     ...theme.typography.secondary,
-    color: theme.colors.onInkSubtle,
+    color: theme.colors.textInverse,
     marginTop: theme.spacing.space050,
   },
   // The cost strip: cream, inset in the paper page, sitting between
@@ -227,6 +230,11 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.surface,
     padding: theme.spacing.space300,
     marginTop: theme.spacing.space200,
+    shadowColor: theme.elevation.card.color,
+    shadowOpacity: theme.elevation.card.opacity,
+    shadowRadius: theme.elevation.card.radius,
+    shadowOffset: { width: 0, height: theme.elevation.card.offsetY },
+    elevation: theme.elevation.card.elevation,
   },
   costBlock: {
     flex: 1,
@@ -263,6 +271,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: theme.spacing.space200,
     paddingVertical: theme.spacing.space050,
     marginTop: theme.spacing.space200,
+    shadowColor: theme.elevation.card.color,
+    shadowOpacity: theme.elevation.card.opacity,
+    shadowRadius: theme.elevation.card.radius,
+    shadowOffset: { width: 0, height: theme.elevation.card.offsetY },
+    elevation: theme.elevation.card.elevation,
   },
   note: {
     ...theme.typography.bodySmall,

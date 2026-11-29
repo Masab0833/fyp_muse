@@ -55,28 +55,31 @@ export default function BudgetStep({
 }
 
 const styles = StyleSheet.create({
-  // The total sits on ink, with the per-day line inside the same
-  // block: the number a user came to set is the largest thing on
-  // the step, and the slider below it reads as its control.
+  // The total sits on a white card with a soft shadow: the number is
+  // the largest thing on the step, so it needs the calmest surface.
   totalBlock: {
-    backgroundColor: theme.colors.ink900,
+    backgroundColor: theme.colors.surface,
     borderRadius: theme.radius.surface,
     padding: theme.spacing.space300,
-    marginBottom: theme.spacing.space300,
+    marginBottom: theme.spacing.space200,
+    shadowColor: theme.elevation.card.color,
+    shadowOpacity: theme.elevation.card.opacity,
+    shadowRadius: theme.elevation.card.radius,
+    shadowOffset: { width: 0, height: theme.elevation.card.offsetY },
+    elevation: theme.elevation.card.elevation,
   },
   totalLabel: {
-    ...theme.typography.caption,
-    fontWeight: '600',
-    color: theme.colors.onInkSubtle,
+    ...theme.typography.label,
+    color: theme.colors.textMuted,
     marginBottom: theme.spacing.space100,
   },
   total: {
-    ...theme.typography.metricInk,
-    color: theme.colors.onInk,
+    ...theme.typography.metricLarge,
+    color: theme.colors.text,
   },
   perDay: {
     ...theme.typography.bodySmall,
-    color: theme.colors.onInkSubtle,
+    color: theme.colors.textSubtle,
     marginTop: theme.spacing.space100,
   },
   // A visible label above the control, per the TextField recipe:

@@ -79,7 +79,7 @@ export default function DestinationCard({
             <Ionicons
               name="checkmark"
               size={16}
-              color={theme.colors.onInk}
+              color={theme.colors.textInverse}
             />
           </View>
         ) : null}
@@ -96,14 +96,24 @@ const styles = StyleSheet.create({
   card: {
     flex: 1,
     backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.hairline,
-    borderRadius: theme.radius.control,
+    borderRadius: theme.radius.surface,
     overflow: 'hidden',
+    shadowColor: theme.elevation.card.color,
+    shadowOpacity: theme.elevation.card.opacity,
+    shadowRadius: theme.elevation.card.radius,
+    shadowOffset: { width: 0, height: theme.elevation.card.offsetY },
+    elevation: theme.elevation.card.elevation,
   },
+  // Picked is a brand ring plus a brand check disc: the ring reads on
+  // a photo, where a tint would not.
   cardSelected: {
+    shadowColor: theme.colors.brand,
+    shadowOpacity: 0.28,
+    shadowRadius: 0,
+    shadowOffset: { width: 0, height: 0 },
     borderWidth: 2,
-    borderColor: theme.colors.borderSelected,
+    borderColor: theme.colors.brand,
+    elevation: 0,
   },
   cardPressed: {
     transform: [{ scale: theme.motion.pressScale }],
@@ -116,8 +126,8 @@ const styles = StyleSheet.create({
   // enough wash to unify nine photos from different sources.
   photoWash: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: theme.colors.ink950,
-    opacity: 0.18,
+    backgroundColor: theme.colors.blanket,
+    opacity: 0.1,
   },
   photo: {
     width: '100%',
@@ -130,7 +140,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.ink900,
+    backgroundColor: theme.colors.brand,
     alignItems: 'center',
     justifyContent: 'center',
   },

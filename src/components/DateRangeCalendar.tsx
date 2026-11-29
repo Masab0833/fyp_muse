@@ -148,7 +148,7 @@ export default function DateRangeCalendar({
             name="chevron-back"
             size={24}
             color={
-              atCurrentMonth ? theme.colors.textSubtlest : theme.colors.text
+              atCurrentMonth ? theme.colors.textMuted : theme.colors.text
             }
           />
         </Pressable>
@@ -200,8 +200,9 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.space100,
   },
   monthNavButton: {
-    width: 48,
-    height: 48,
+    width: 44,
+    height: 44,
+    borderRadius: theme.radius.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -219,7 +220,7 @@ const styles = StyleSheet.create({
     ...theme.typography.caption,
     flex: 1,
     textAlign: 'center',
-    color: theme.colors.textSubtlest,
+    color: theme.colors.textMuted,
   },
   weekRow: {
     flexDirection: 'row',
@@ -235,7 +236,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.full,
   },
   dayCellInRange: {
-    backgroundColor: theme.colors.backgroundSelected,
+    backgroundColor: theme.colors.brandSoft,
   },
   dayText: {
     ...theme.typography.body,
@@ -249,6 +250,6 @@ const styles = StyleSheet.create({
     color: theme.colors.textSelected,
   },
   dayTextDisabled: {
-    color: theme.colors.textSubtlest,
+    color: theme.colors.textMuted,
   },
 });

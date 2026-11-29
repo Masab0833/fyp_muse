@@ -16,15 +16,22 @@ import { SAMPLE_TRIPS } from '../data/sample-trips';
 import { todayLine } from '../utils/date';
 import { firstNameOf, initialsOf } from '../utils/user';
 import EmptyState from './EmptyState';
-import PlanTripHero from './PlanTripHero';
+import NextTripCard from './NextTripCard';
+import PrimaryButton from './PrimaryButton';
 import SectionHeading from './SectionHeading';
 import TripCard from './TripCard';
 
 // The Home screen: the first thing a user sees after logging in.
-// A small date line, a display greeting, the dark conditions hero
-// for the next trip, then the saved trips as cards. The greeting is
-// the only display-size text on the screen, so the eye lands on it
-// first and the hero second, which is the order the user asked for.
+// A small date line, a display greeting, then the one action the
+// screen exists for: Plan a trip, full width and blue, at the top
+// where it cannot be missed. Below it the next trip as a dark
+// conditions card, then the other trips as cards. The greeting is
+// the only display-size text, so the eye lands on it first and the
+// plan button second, which is the order the user asked for.
+//
+// The plan button is a real button, not the trip card in disguise:
+// the card used to double as the plan control, which left "Plan a
+// trip" with no visible control of its own once a trip existed.
 // Each trip card rises in with a short stagger; with reduced motion
 // on, every card is simply there.
 //
@@ -119,7 +126,7 @@ export default function HomeScreen({
                       <Ionicons
                         name="person-outline"
                         size={22}
-                        color={theme.colors.onInk}
+                        color={theme.colors.brand}
                       />
                     ) : (
                       <Text style={styles.avatarText}>{initials}</Text>
@@ -144,13 +151,19 @@ export default function HomeScreen({
                 </View>
               </View>
 
-              <PlanTripHero trip={nextTrip} onPress={onPlanTrip} />
+              <View style={styles.planButtonWrap}>
+                <PrimaryButton
+                  testID="plan-trip-button"
+                  label="Plan a new trip"
+                  accessibilityLabel="Plan a new trip"
+                  onPress={onPlanTrip}
+                />
+              </View>
+
+              <NextTripCard trip={nextTrip} />
 
               {otherTrips.length > 0 ? (
-                <SectionHeading
-                  title="More trips"
-                  action={{ label: 'Plan a trip', onPress: onPlanTrip }}
-                />
+                <SectionHeading title="More trips" />
               ) : null}
             </View>
           }
@@ -160,10 +173,7 @@ export default function HomeScreen({
                 testID="empty-trips"
                 icon="map-outline"
                 heading="No trips yet"
-                body="Plan your first one and SafeSafar will check the roads before you go."
-                actionLabel="Plan a trip"
-                onPress={onPlanTrip}
-                actionTestID="empty-plan-trip-button"
+                body="No saved trips yet. Tap Plan a new trip above, and your trip will appear on this screen."
               />
             ) : undefined
           }
@@ -211,7 +221,7 @@ function TripRow({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.paper,
+    backgroundColor: theme.colors.canvas,
   },
   fade: {
     flex: 1,
@@ -250,18 +260,24 @@ const styles = StyleSheet.create({
     color: theme.colors.textSubtle,
     marginBottom: theme.spacing.space050,
   },
+  // The one primary action on Home, full width, directly under the
+  // greeting. It sits above the next-trip card so it is always in
+  // the first screenful, whether or not the user has trips.
+  planButtonWrap: {
+    marginBottom: theme.spacing.space200,
+  },
   heading: {
     ...theme.typography.display,
     color: theme.colors.text,
   },
-  // Ink disc: the avatar is decoration, since the greeting already
-  // names the user, so it can be the strongest small shape without
-  // competing with the greeting.
+  // A soft brand-tinted disc with white initials would vanish on a
+  // light avatar, so the avatar is a light surface with brand text:
+  // quiet next to the greeting, which is the loudest thing here.
   avatar: {
     width: theme.home.avatarSize,
     height: theme.home.avatarSize,
     borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.ink900,
+    backgroundColor: theme.colors.brandSoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -269,7 +285,7 @@ const styles = StyleSheet.create({
     fontSize: theme.typography.body.fontSize,
     fontWeight: '600',
     lineHeight: theme.typography.body.lineHeight,
-    color: theme.colors.onInk,
+    color: theme.colors.brand,
   },
   body: {
     ...theme.typography.body,

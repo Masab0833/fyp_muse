@@ -16,16 +16,13 @@ import BudgetStep from './BudgetStep';
 import RepairPriorityStep from './RepairPriorityStep';
 import PrimaryButton from './PrimaryButton';
 import TripSetupLoading from './TripSetupLoading';
-import WizardBand from './WizardBand';
+import WizardHeader from './WizardHeader';
 
 // The trip setup wizard shell: one question per screen, the same
-// layout every time. An ink band at the top carries the back arrow,
-// the step number and the question, so every step opens with the
-// same strong header instead of a plain white page. Under the band,
-// the step's own control sits on paper. A Next button at the bottom
-// (the brand-blue primary in the wizard, because this is the one
-// screen with a single forward path) stays muted until the question
-// is answered.
+// layout every time. A light header carries the back button, the
+// step number, the question and a progress bar; under it the step's
+// own control sits on the canvas. A pill Next button is pinned at
+// the bottom and stays muted until the question is answered.
 //
 // All answers live in one object held here, so the plan screen can
 // read city, dates, places, interests, budget, travellers and
@@ -138,14 +135,12 @@ export default function TripSetupWizard({
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <View style={styles.bandWrap}>
-        <WizardBand
-          step={step}
-          totalSteps={TOTAL_SETUP_STEPS}
-          question={STEP_QUESTIONS[step - 1]}
-          onBack={handleBack}
-        />
-      </View>
+      <WizardHeader
+        step={step}
+        totalSteps={TOTAL_SETUP_STEPS}
+        question={STEP_QUESTIONS[step - 1]}
+        onBack={handleBack}
+      />
 
       <ScrollView
         style={styles.scroll}
@@ -222,11 +217,7 @@ export default function TripSetupWizard({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.paper,
-  },
-  bandWrap: {
-    paddingHorizontal: theme.spacing.space200,
-    paddingTop: theme.spacing.space100,
+    backgroundColor: theme.colors.canvas,
   },
   scroll: {
     flex: 1,
@@ -246,7 +237,7 @@ const styles = StyleSheet.create({
     paddingBottom: theme.spacing.space200,
     borderTopWidth: 1,
     borderTopColor: theme.colors.hairline,
-    backgroundColor: theme.colors.paper,
+    backgroundColor: theme.colors.canvas,
   },
   loadingHeader: {
     paddingHorizontal: theme.spacing.space200,

@@ -1,17 +1,20 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../theme';
 
-// The app's primary button, in one place: brand blue, white label,
-// control radius, 56 tall. Blue is brand action, not chrome: the Ink
-// direction keeps ink for surfaces (navbar, hero, wizard band) and
-// reserves vivid colour for the safety roles and the one primary
-// action on a screen. Disabled is a warm neutral fill with the
-// disabled label token, which still clears 3:1; a disabled button is
-// exempt from the AA floor, but readable beats grey-on-grey.
+// The app's primary button: a full pill, brand blue, white label,
+// with a soft blue shadow under it. The pill shape and the coloured
+// shadow are what make it read as a modern app button rather than a
+// flat rectangle. Pressing it darkens the fill and compresses it
+// slightly, so the tap is felt as well as seen.
+//
+// The label is a Text inside a View, not a bare Text in the
+// Pressable, so the label can sit beside an optional icon.
 type PrimaryButtonProps = {
   label: string;
   onPress: () => void;
   disabled?: boolean;
+  icon?: React.ComponentProps<typeof Ionicons>['name'];
   testID?: string;
   accessibilityLabel?: string;
 };
@@ -20,6 +23,7 @@ export default function PrimaryButton({
   label,
   onPress,
   disabled = false,
+  icon,
   testID,
   accessibilityLabel,
 }: PrimaryButtonProps) {
@@ -37,12 +41,21 @@ export default function PrimaryButton({
         pressed && !disabled ? styles.buttonPressed : null,
       ]}
     >
-      <Text
-        style={[styles.label, disabled ? styles.labelDisabled : null]}
-        numberOfLines={1}
-      >
-        {label}
-      </Text>
+      <View style={styles.inner}>
+        {icon !== undefined ? (
+          <Ionicons
+            name={icon}
+            size={20}
+            color={disabled ? theme.wizard.nextDisabledText : theme.colors.textInverse}
+          />
+        ) : null}
+        <Text
+          style={[styles.label, disabled ? styles.labelDisabled : null]}
+          numberOfLines={1}
+        >
+          {label}
+        </Text>
+      </View>
     </Pressable>
   );
 }
@@ -50,18 +63,31 @@ export default function PrimaryButton({
 const styles = StyleSheet.create({
   button: {
     minHeight: theme.wizard.nextButtonHeight,
-    backgroundColor: theme.colors.backgroundBrandBold,
-    borderRadius: theme.radius.control,
+    backgroundColor: theme.colors.brand,
+    borderRadius: theme.radius.full,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: theme.spacing.space200,
+    paddingHorizontal: theme.spacing.space300,
+    shadowColor: theme.elevation.brand.color,
+    shadowOpacity: theme.elevation.brand.opacity,
+    shadowRadius: theme.elevation.brand.radius,
+    shadowOffset: { width: 0, height: theme.elevation.brand.offsetY },
+    elevation: theme.elevation.brand.elevation,
   },
   buttonDisabled: {
     backgroundColor: theme.wizard.nextDisabledBackground,
+    shadowOpacity: 0,
+    elevation: 0,
   },
   buttonPressed: {
-    opacity: 0.92,
+    backgroundColor: theme.colors.brandPressed,
     transform: [{ scale: theme.motion.pressScale }],
+  },
+  inner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: theme.spacing.space100,
   },
   label: {
     ...theme.typography.buttonLabel,

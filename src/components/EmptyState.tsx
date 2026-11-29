@@ -12,8 +12,11 @@ type EmptyStateProps = {
   icon: React.ComponentProps<typeof Ionicons>['name'];
   heading: string;
   body: string;
-  actionLabel: string;
-  onPress: () => void;
+  // Optional: when the screen already shows its primary action
+  // directly above the empty area, repeating the button here would
+  // be two competing primary actions. Omit both props then.
+  actionLabel?: string;
+  onPress?: () => void;
   testID?: string;
   actionTestID?: string;
 };
@@ -30,17 +33,19 @@ export default function EmptyState({
   return (
     <View testID={testID} style={styles.container}>
       <View style={styles.disc} accessibilityElementsHidden>
-        <Ionicons name={icon} size={28} color={theme.colors.onInk} />
+        <Ionicons name={icon} size={28} color={theme.colors.brand} />
       </View>
       <Text style={styles.heading}>{heading}</Text>
       <Text style={styles.body}>{body}</Text>
-      <View style={styles.action}>
-        <PrimaryButton
-          label={actionLabel}
-          onPress={onPress}
-          testID={actionTestID}
-        />
-      </View>
+      {actionLabel !== undefined && onPress !== undefined ? (
+        <View style={styles.action}>
+          <PrimaryButton
+            label={actionLabel}
+            onPress={onPress}
+            testID={actionTestID}
+          />
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -55,7 +60,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.ink900,
+    backgroundColor: theme.colors.brandSoft,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: theme.spacing.space300,

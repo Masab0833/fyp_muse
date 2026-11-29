@@ -58,7 +58,7 @@ export default function PasswordField({
         returnKeyType="go"
         onSubmitEditing={onSubmitEditing}
         placeholder="Password"
-        placeholderTextColor={theme.colors.textSubtlest}
+        placeholderTextColor={theme.colors.textMuted}
       />
       <Pressable
         testID="password-toggle"
@@ -80,9 +80,9 @@ const styles = StyleSheet.create({
     gap: theme.spacing.space150,
     width: theme.auth.fieldWidth,
     alignSelf: 'center',
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.borderInput,
+    backgroundColor: theme.colors.field,
+    borderWidth: 2,
+    borderColor: theme.colors.field,
     borderRadius: theme.radius.control,
     minHeight: theme.auth.fieldHeight,
     paddingHorizontal: theme.spacing.space150,
@@ -100,7 +100,6 @@ const styles = StyleSheet.create({
     minHeight: theme.auth.fieldHeight,
   },
   inputFocused: {
-    borderWidth: 2,
     borderColor: theme.colors.borderFocused,
   },
   inputInvalid: {

@@ -3,11 +3,11 @@ import { Image, StyleSheet, View } from 'react-native';
 import { theme } from '../theme';
 
 // The login screen's photo backdrop: the Hunza Valley from Eagle's
-// Nest, with a dark scrim over it. The scrim is the modal blanket
-// token at 0.7: stronger than the 0.45 used before, because the
-// reference design darkens its photo this far and the white logo in
-// the title area needs the darker sky to read against. The scenery
-// stays visible above and below the card. The photo is decorative,
+// Nest, with a wash over it. The wash is at 0.45: enough for the
+// white link below the card to hold contrast, light enough that the
+// photo still reads as a mountain valley rather than a dark room.
+// Everything readable lives in the white card, so the photo never
+// has to carry text on its own. The photo is decorative,
 // so it is hidden from assistive tech.
 // No text ever sits on the photo itself except the white link below
 // the card, as in the reference: everything readable lives in the
@@ -18,7 +18,7 @@ import { theme } from '../theme';
 // ImageBackground is deprecated in this React Native version, so this
 // is a View with an absolutely positioned Image instead, which is the
 // replacement the deprecation message itself points to.
-const SCRIM_OPACITY = 0.7;
+const SCRIM_OPACITY = 0.45;
 
 type LoginBackgroundProps = {
   children: ReactNode;

@@ -258,9 +258,12 @@ const styles = StyleSheet.create({
   card: {
     width: '100%',
     backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.hairline,
     borderRadius: theme.radius.surface,
+    shadowColor: theme.elevation.card.color,
+    shadowOpacity: theme.elevation.card.opacity,
+    shadowRadius: theme.elevation.card.radius,
+    shadowOffset: { width: 0, height: theme.elevation.card.offsetY },
+    elevation: theme.elevation.card.elevation,
     padding: theme.auth.cardPadding,
   },
   spinner: {

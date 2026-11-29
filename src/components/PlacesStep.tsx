@@ -77,8 +77,8 @@ export default function PlacesStep({
           >
             <Ionicons
               name="sparkles-outline"
-              size={20}
-              color={theme.colors.onInk}
+              size={18}
+              color={theme.colors.brand}
             />
             <Text style={styles.suggestButtonText}>Suggest for me</Text>
           </Pressable>
@@ -106,15 +106,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: theme.spacing.space100,
     minHeight: 48,
-    borderRadius: theme.radius.control,
-    backgroundColor: theme.colors.ink900,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.brandSoft,
   },
   suggestButtonPressed: {
     transform: [{ scale: theme.motion.pressScale }],
   },
   suggestButtonText: {
     ...theme.typography.buttonLabel,
-    color: theme.colors.onInk,
+    color: theme.colors.brand,
   },
   suggestNote: {
     ...theme.typography.caption,
