@@ -22,13 +22,19 @@ import NameField from './NameField';
 import PasswordField from './PasswordField';
 import SignupBackground from './SignupBackground';
 
-// The signup screen: the photo behind, the form in one solid white
-// card on top of it, the same treatment as the login screen. Copy
-// follows DESIGN.md: sentence case, plain words, errors are reason
-// plus fix. No em dashes, no quotes. A new account is added to the
-// shared list and can log in during the same session; it lives in
-// memory only, since there is no backend yet.
-const LOGO_SIZE = 64;
+// The signup screen, restyled to the reference card the user shared:
+// the white PinPeak mark in the title area over the darkened
+// Shangrila photo, the form in one large rounded white card, a pill
+// button in brand blue, and the link below the card in white on the
+// photo. The heading is caps with letter spacing, as in the
+// reference; that is a deliberate deviation from DESIGN.md's
+// sentence-case rule. The button stays brand blue, never the
+// reference amber: amber is our warning colour, and an amber primary
+// button would read as an alert. Behaviour and copy are unchanged: a
+// new account is added to the shared list and can log in during the
+// same session; it lives in memory only, since there is no backend
+// yet. No em dashes, no quotes.
+const LOGO_SIZE = 112;
 const SPINNER_DELAY = 900;
 
 type SignupFormProps = {
@@ -97,8 +103,15 @@ export default function SignupForm({
       <SignupBackground>
         <SafeAreaView style={styles.container}>
           <View style={styles.centered}>
+            <Image
+              testID="signup-logo"
+              source={require('../../assets/images/logo-white.png')}
+              style={styles.logo}
+              accessibilityRole="image"
+              accessibilityLabel="SafeSafar logo"
+            />
             <View testID="signup-card" style={styles.card}>
-              <Text style={styles.heading}>Create account</Text>
+              <Text style={styles.heading}>CREATE ACCOUNT</Text>
               <Text style={styles.body}>
                 The account list could not be loaded. Close the app and try
                 again.
@@ -115,6 +128,13 @@ export default function SignupForm({
       <SignupBackground>
         <SafeAreaView style={styles.container}>
           <View style={styles.centered}>
+            <Image
+              testID="signup-logo"
+              source={require('../../assets/images/logo-white.png')}
+              style={styles.logo}
+              accessibilityRole="image"
+              accessibilityLabel="SafeSafar logo"
+            />
             <View testID="signup-card" style={styles.card}>
               <View style={styles.spinner}>
                 <AuthSpinner />
@@ -137,15 +157,15 @@ export default function SignupForm({
             contentContainerStyle={styles.content}
             keyboardShouldPersistTaps="handled"
           >
+            <Image
+              testID="signup-logo"
+              source={require('../../assets/images/logo-white.png')}
+              style={styles.logo}
+              accessibilityRole="image"
+              accessibilityLabel="SafeSafar logo"
+            />
             <View testID="signup-card" style={styles.card}>
-              <Image
-                testID="signup-logo"
-                source={require('../../assets/images/logo.png')}
-                style={styles.logo}
-                accessibilityRole="image"
-                accessibilityLabel="SafeSafar logo"
-              />
-              <Text style={styles.heading}>Create account</Text>
+              <Text style={styles.heading}>CREATE ACCOUNT</Text>
 
               <NameField
                 value={name}
@@ -204,17 +224,19 @@ export default function SignupForm({
               >
                 <Text style={styles.buttonText}>Create account</Text>
               </Pressable>
+            </View>
 
-              <View style={styles.loginRow}>
-                <Text style={styles.body}>Already have an account? </Text>
-                <Pressable
-                  testID="back-to-login-link"
-                  accessibilityRole="button"
-                  onPress={onBackToLogin}
-                >
-                  <Text style={styles.link}>Log in</Text>
-                </Pressable>
-              </View>
+            <View style={styles.belowCard}>
+              <Text style={styles.belowCardText}>
+                Already have an account?{' '}
+              </Text>
+              <Pressable
+                testID="back-to-login-link"
+                accessibilityRole="button"
+                onPress={onBackToLogin}
+              >
+                <Text style={styles.belowCardLink}>Log in</Text>
+              </Pressable>
             </View>
           </ScrollView>
         </KeyboardAvoidingView>
@@ -241,32 +263,43 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: theme.spacing.space200,
   },
-  // One solid white card on the photo, the same as the login card:
-  // solid, not frosted glass, so every field stays readable at a
-  // glance on a busy photo. All text sits on this card, never on the
-  // photo, so contrast is the same token pairs as the plain screen.
+  // The white mark in the title area, over the darkened photo. It is
+  // the white version of the PinPeak mark (logo-white.png), made from
+  // the same source mark: the blue mark on a white square would read
+  // as a white box on the photo. Verified against a mockup built from
+  // the real photo: the white mark reads clearly at this size.
+  logo: {
+    width: LOGO_SIZE,
+    height: LOGO_SIZE,
+    alignSelf: 'center',
+    marginBottom: theme.spacing.space400,
+  },
+  // The reference card: very large radius and roomy padding. The
+  // radius is the reference value, not a DESIGN.md token; the card
+  // stays solid white, never frosted glass, so every field stays
+  // readable at a glance on a busy photo.
   card: {
     width: '100%',
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
     borderColor: theme.colors.border,
-    borderRadius: theme.radius.large,
-    padding: theme.spacing.space200,
+    borderRadius: theme.auth.cardRadius,
+    padding: theme.auth.cardPadding,
   },
   spinner: {
     alignItems: 'center',
     paddingVertical: theme.spacing.space200,
   },
-  logo: {
-    width: LOGO_SIZE,
-    height: LOGO_SIZE,
-    alignSelf: 'center',
-  },
+  // Small bold letter-spaced caps, as in the reference. Deliberate
+  // deviation from DESIGN.md's sentence-case rule.
   heading: {
-    ...theme.typography.screenTitle,
+    fontSize: theme.auth.headingFontSize,
+    fontWeight: '700',
+    letterSpacing: theme.auth.headingLetterSpacing,
+    lineHeight: theme.typography.secondary.lineHeight,
     color: theme.colors.text,
     textAlign: 'center',
-    marginTop: theme.spacing.space200,
+    marginTop: theme.spacing.space100,
     marginBottom: theme.spacing.space300,
   },
   error: {
@@ -275,28 +308,40 @@ const styles = StyleSheet.create({
     marginTop: theme.spacing.space100,
     marginBottom: theme.spacing.space200,
   },
-  link: {
-    ...theme.typography.body,
-    color: theme.colors.link,
-  },
+  // Pill button in brand blue, spanning most of the card width, as in
+  // the reference. Brand blue, never the reference amber: amber is
+  // the warning role in DESIGN.md.
   button: {
     backgroundColor: theme.colors.backgroundBrandBold,
-    borderRadius: theme.radius.medium,
-    minHeight: 48,
+    borderRadius: theme.radius.full,
+    width: theme.auth.buttonWidth,
+    minHeight: theme.auth.buttonHeight,
+    alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: theme.spacing.space150,
     marginTop: theme.spacing.space200,
-    marginBottom: theme.spacing.space300,
   },
   buttonText: {
     ...theme.typography.buttonLabel,
     color: theme.colors.textInverse,
   },
-  loginRow: {
+  // The link below the card, white on the photo, as in the reference.
+  belowCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    marginTop: theme.spacing.space300,
+    minHeight: 48,
+  },
+  belowCardText: {
+    ...theme.typography.body,
+    color: theme.colors.textInverse,
+  },
+  belowCardLink: {
+    ...theme.typography.body,
+    fontWeight: '600',
+    color: theme.colors.textInverse,
   },
   body: {
     ...theme.typography.body,

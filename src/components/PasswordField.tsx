@@ -2,11 +2,16 @@ import { useState } from 'react';
 import type { ComponentRef, RefObject } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { theme } from '../theme';
+import FieldIcon from './FieldIcon';
 
-// The password field: visible label, hidden text, and a Show/Hide
-// toggle inside the field. The toggle is plain text, not a drawn eye:
-// the app has no icon set, and a word is clearer than a shape here.
-// Owns its own focus ring and visibility state.
+// The password field, in the reference card's shape: a tall box with
+// a leading icon, the field name as the placeholder, and the Show/Hide
+// toggle at the right. There is no visible label above the field, as
+// in the reference; that is a deliberate deviation from DESIGN.md's
+// label rule, and the field keeps its accessible name through
+// accessibilityLabel instead. The toggle is plain text, not a drawn
+// eye: a word is clearer than a shape here. Owns its own focus ring
+// and visibility state.
 type PasswordFieldProps = {
   value: string;
   onChangeText: (value: string) => void;
@@ -25,70 +30,62 @@ export default function PasswordField({
   const [focused, setFocused] = useState(false);
   const [shown, setShown] = useState(false);
   return (
-    <>
-      <Text nativeID="password-label" style={styles.label}>
-        Password
-      </Text>
-      <View
-        style={[
-          styles.box,
-          focused && styles.inputFocused,
-          invalid && styles.inputInvalid,
-        ]}
+    <View
+      style={[
+        styles.box,
+        focused && styles.inputFocused,
+        invalid && styles.inputInvalid,
+      ]}
+    >
+      <FieldIcon name="lock-closed" testID="password-field-icon" />
+      <TextInput
+        ref={inputRef}
+        testID="password-field"
+        accessibilityLabel="Password"
+        style={styles.input}
+        value={value}
+        onChangeText={onChangeText}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        secureTextEntry={!shown}
+        textContentType="password"
+        autoComplete="password"
+        returnKeyType="go"
+        onSubmitEditing={onSubmitEditing}
+        placeholder="Password"
+        placeholderTextColor={theme.colors.textSubtlest}
+      />
+      <Pressable
+        testID="password-toggle"
+        accessibilityLabel={shown ? 'Hide password' : 'Show password'}
+        accessibilityRole="button"
+        onPress={() => setShown((current) => !current)}
+        style={styles.toggle}
       >
-        <TextInput
-          ref={inputRef}
-          testID="password-field"
-          accessibilityLabelledBy="password-label"
-          style={styles.input}
-          value={value}
-          onChangeText={onChangeText}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
-          secureTextEntry={!shown}
-          textContentType="password"
-          autoComplete="password"
-          returnKeyType="go"
-          onSubmitEditing={onSubmitEditing}
-          placeholder="Your password"
-          placeholderTextColor={theme.colors.textSubtlest}
-        />
-        <Pressable
-          testID="password-toggle"
-          accessibilityLabel={shown ? 'Hide password' : 'Show password'}
-          accessibilityRole="button"
-          onPress={() => setShown((current) => !current)}
-          style={styles.toggle}
-        >
-          <Text style={styles.toggleText}>{shown ? 'Hide' : 'Show'}</Text>
-        </Pressable>
-      </View>
-    </>
+        <Text style={styles.toggleText}>{shown ? 'Hide' : 'Show'}</Text>
+      </Pressable>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  label: {
-    ...theme.typography.caption,
-    color: theme.colors.textSubtle,
-    marginBottom: theme.spacing.space100,
-  },
   box: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: theme.spacing.space150,
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
     borderColor: theme.colors.borderInput,
-    borderRadius: theme.radius.medium,
-    minHeight: 48,
-    paddingLeft: theme.spacing.space150,
+    borderRadius: theme.auth.fieldRadius,
+    minHeight: theme.auth.fieldHeight,
+    paddingHorizontal: theme.spacing.space150,
     marginBottom: theme.spacing.space200,
   },
   input: {
     ...theme.typography.body,
     color: theme.colors.text,
     flex: 1,
-    minHeight: 48,
+    minHeight: theme.auth.fieldHeight,
   },
   inputFocused: {
     borderWidth: 2,
@@ -102,7 +99,6 @@ const styles = StyleSheet.create({
     minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: theme.spacing.space150,
   },
   toggleText: {
     ...theme.typography.body,

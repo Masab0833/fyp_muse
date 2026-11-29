@@ -48,13 +48,30 @@ describe('SignupForm', () => {
   };
 
   it('renders the logo, heading, fields and button', async () => {
-    const { getByTestId, getByText, getAllByText } = await renderForm();
+    const { getByTestId, getByText, getByPlaceholderText } =
+      await renderForm();
     expect(getByTestId('signup-logo')).toBeTruthy();
-    // The heading and the button share the words "Create account".
-    expect(getAllByText('Create account')).toHaveLength(2);
+    // The heading is caps "CREATE ACCOUNT"; the button keeps the
+    // sentence-case "Create account".
+    expect(getByText('CREATE ACCOUNT')).toBeTruthy();
+    expect(getByText('Create account')).toBeTruthy();
     expect(getByTestId('name-field')).toBeTruthy();
     expect(getByTestId('email-field')).toBeTruthy();
     expect(getByTestId('password-field')).toBeTruthy();
+    expect(getByPlaceholderText('Full name')).toBeTruthy();
+    expect(getByPlaceholderText('Email')).toBeTruthy();
+    expect(getByPlaceholderText('Password')).toBeTruthy();
+    // The icons are decorative and hidden from assistive tech, so the
+    // queries opt into hidden elements to find them.
+    expect(
+      getByTestId('name-field-icon', { includeHiddenElements: true }),
+    ).toBeTruthy();
+    expect(
+      getByTestId('email-field-icon', { includeHiddenElements: true }),
+    ).toBeTruthy();
+    expect(
+      getByTestId('password-field-icon', { includeHiddenElements: true }),
+    ).toBeTruthy();
     expect(getByTestId('create-account-button')).toBeTruthy();
     expect(getByText('Log in')).toBeTruthy();
   });
@@ -202,7 +219,7 @@ describe('signup then login', () => {
     const newId = onSignedUp.mock.calls[0][0] as string;
 
     // The login screen now shows, against the same shared list.
-    expect(getByText('Welcome back')).toBeTruthy();
+    expect(getByText('LOG IN')).toBeTruthy();
     await fireEvent.changeText(getByTestId('email-field'), 'new@safesafar.app');
     await fireEvent.changeText(getByTestId('password-field'), 'secret1');
     await fireEvent.press(getByTestId('login-button'));

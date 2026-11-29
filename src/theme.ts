@@ -107,6 +107,24 @@ export const theme = {
       xxlong: 600,
     },
   },
+  // Reference-driven auth values. The login and signup cards replicate
+  // a reference design the user shared, so these numbers come from
+  // that reference, not from the Atlassian tokens above. The 28px card
+  // radius and the caps letter-spaced heading are deliberate
+  // deviations from DESIGN.md; the pill button keeps brand blue,
+  // never warning amber.
+  auth: {
+    cardRadius: 28,
+    cardPadding: 24,
+    fieldHeight: 56,
+    fieldRadius: 12,
+    fieldIconSize: 36,
+    fieldIconGlyph: 20,
+    buttonHeight: 56,
+    buttonWidth: '80%' as const,
+    headingFontSize: 15,
+    headingLetterSpacing: 2,
+  },
 } as const;
 
 export type Theme = typeof theme;

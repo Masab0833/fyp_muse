@@ -45,11 +45,22 @@ describe('LoginForm', () => {
   };
 
   it('renders the logo, heading, fields and button', async () => {
-    const { getByTestId, getByText } = await renderForm();
+    const { getByTestId, getByText, getByPlaceholderText } =
+      await renderForm();
     expect(getByTestId('login-logo')).toBeTruthy();
-    expect(getByText('Welcome back')).toBeTruthy();
+    expect(getByText('LOG IN')).toBeTruthy();
     expect(getByTestId('email-field')).toBeTruthy();
     expect(getByTestId('password-field')).toBeTruthy();
+    expect(getByPlaceholderText('Email')).toBeTruthy();
+    expect(getByPlaceholderText('Password')).toBeTruthy();
+    // The icons are decorative and hidden from assistive tech, so the
+    // queries opt into hidden elements to find them.
+    expect(
+      getByTestId('email-field-icon', { includeHiddenElements: true }),
+    ).toBeTruthy();
+    expect(
+      getByTestId('password-field-icon', { includeHiddenElements: true }),
+    ).toBeTruthy();
     expect(getByText('Log in')).toBeTruthy();
     expect(getByText('Forgot password')).toBeTruthy();
     expect(getByText('Create account')).toBeTruthy();
