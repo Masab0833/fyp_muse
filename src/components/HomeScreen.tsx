@@ -6,6 +6,7 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withDelay,
   withTiming,
 } from 'react-native-reanimated';
 import { useAuth } from '../store/AuthContext';
@@ -14,17 +15,22 @@ import type { SavedTrip } from '../types/trip';
 import { SAMPLE_TRIPS } from '../data/sample-trips';
 import { todayLine } from '../utils/date';
 import { firstNameOf, initialsOf } from '../utils/user';
+import EmptyState from './EmptyState';
 import PlanTripHero from './PlanTripHero';
+import SectionHeading from './SectionHeading';
 import TripCard from './TripCard';
 
 // The Home screen: the first thing a user sees after logging in.
-// A big greeting with the date and an avatar, a photo hero card
-// for Plan a trip, then the saved trips as photo cards. Each card
-// shows the places, the dates, and a safety dot plus a word, never
-// colour alone. The trips come from the sample list until trip
-// setup stores real ones; pass trips in to show a different list,
-// and pass an empty list for the empty state. The screen fades in
-// gently on open, and stays still with reduced motion on.
+// A small date line, a display greeting, the dark conditions hero
+// for the next trip, then the saved trips as cards. The greeting is
+// the only display-size text on the screen, so the eye lands on it
+// first and the hero second, which is the order the user asked for.
+// Each trip card rises in with a short stagger; with reduced motion
+// on, every card is simply there.
+//
+// The trips come from the sample list until trip setup stores real
+// ones; pass trips in to show a different list, and pass an empty
+// list for the empty state.
 type HomeScreenProps = {
   trips?: SavedTrip[];
   onPlanTrip: () => void;
@@ -42,10 +48,9 @@ export default function HomeScreen({
 
   // The effect comes before the style worklet below: the lint
   // rule treats a shared value as immutable once a hook callback
-  // has captured it, so the assignment must precede the capture
-  // (TabBar's effects assign before its derived values read, the
-  // same way). With reduced motion the duration is 0, so the
-  // screen appears at once instead of fading.
+  // has captured it, so the assignment must precede the capture.
+  // With reduced motion the duration is 0, so the screen appears at
+  // once instead of fading.
   useEffect(() => {
     fade.value = withTiming(1, {
       duration: reduceMotion ? 0 : theme.motion.duration.xlong,
@@ -55,8 +60,10 @@ export default function HomeScreen({
   const fadeStyle = useAnimatedStyle(() => ({ opacity: fade.value }));
 
   const renderTrip = useCallback(
-    ({ item }: { item: SavedTrip }) => <TripCard trip={item} />,
-    [],
+    ({ item, index }: { item: SavedTrip; index: number }) => (
+      <TripRow trip={item} index={index} reduceMotion={reduceMotion} />
+    ),
+    [reduceMotion],
   );
 
   if (!accounts.ok) {
@@ -75,13 +82,19 @@ export default function HomeScreen({
 
   const greeting = `Hi ${firstNameOf(currentUser?.name ?? '')}`;
   const initials = initialsOf(currentUser?.name ?? '');
+  // The hero features the next trip and the list carries the rest,
+  // so no trip is shown twice on the same screen. With no trips at
+  // all, the hero is the call to plan one and the empty state does
+  // the explaining.
+  const nextTrip = trips[0];
+  const otherTrips = trips.slice(1);
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <Animated.View testID="home-fade" style={[styles.fade, fadeStyle]}>
         <FlatList
           testID="trips-list"
-          data={trips}
+          data={otherTrips}
           keyExtractor={(trip) => trip.id}
           renderItem={renderTrip}
           contentContainerStyle={styles.listContent}
@@ -89,11 +102,11 @@ export default function HomeScreen({
             <View>
               <View style={styles.header}>
                 <View style={styles.greetingBlock}>
-                  <Text testID="greeting" style={styles.heading}>
-                    {greeting}
-                  </Text>
                   <Text testID="today-date" style={styles.date}>
                     {todayLine(new Date())}
+                  </Text>
+                  <Text testID="greeting" style={styles.heading}>
+                    {greeting}
                   </Text>
                 </View>
                 <View style={styles.headerActions}>
@@ -105,8 +118,8 @@ export default function HomeScreen({
                     {initials === '' ? (
                       <Ionicons
                         name="person-outline"
-                        size={24}
-                        color={theme.colors.textInverse}
+                        size={22}
+                        color={theme.colors.onInk}
                       />
                     ) : (
                       <Text style={styles.avatarText}>{initials}</Text>
@@ -117,35 +130,42 @@ export default function HomeScreen({
                     accessibilityRole="button"
                     accessibilityLabel="Settings"
                     onPress={onOpenSettings}
-                    style={styles.settingsButton}
+                    style={({ pressed }) => [
+                      styles.settingsButton,
+                      pressed ? styles.settingsButtonPressed : null,
+                    ]}
                   >
                     <Ionicons
                       name="settings-outline"
-                      size={24}
+                      size={22}
                       color={theme.colors.text}
                     />
                   </Pressable>
                 </View>
               </View>
 
-              <PlanTripHero onPress={onPlanTrip} />
+              <PlanTripHero trip={nextTrip} onPress={onPlanTrip} />
 
-              <Text style={styles.sectionTitle}>Your trips</Text>
+              {otherTrips.length > 0 ? (
+                <SectionHeading
+                  title="More trips"
+                  action={{ label: 'Plan a trip', onPress: onPlanTrip }}
+                />
+              ) : null}
             </View>
           }
           ListEmptyComponent={
-            <View testID="empty-trips" style={styles.empty}>
-              <Text style={styles.emptyHeading}>No trips yet</Text>
-              <Text style={styles.emptyBody}>Plan your first one.</Text>
-              <Pressable
-                testID="empty-plan-trip-button"
-                accessibilityRole="button"
+            trips.length === 0 ? (
+              <EmptyState
+                testID="empty-trips"
+                icon="map-outline"
+                heading="No trips yet"
+                body="Plan your first one and SafeSafar will check the roads before you go."
+                actionLabel="Plan a trip"
                 onPress={onPlanTrip}
-                style={styles.planButton}
-              >
-                <Text style={styles.planButtonText}>Plan a trip</Text>
-              </Pressable>
-            </View>
+                actionTestID="empty-plan-trip-button"
+              />
+            ) : undefined
           }
         />
       </Animated.View>
@@ -153,10 +173,45 @@ export default function HomeScreen({
   );
 }
 
+// One list row, with its own entrance so rows rise in order rather
+// than all at once. Kept in this file because it is a list-row
+// concern, not a reusable card: TripCard itself knows nothing
+// about animation.
+function TripRow({
+  trip,
+  index,
+  reduceMotion,
+}: {
+  trip: SavedTrip;
+  index: number;
+  reduceMotion: boolean;
+}) {
+  const progress = useSharedValue(0);
+  useEffect(() => {
+    progress.value = withDelay(
+      index * theme.motion.stagger,
+      withTiming(1, {
+        duration: reduceMotion ? 0 : theme.motion.duration.xlong,
+      }),
+    );
+  }, [index, progress, reduceMotion]);
+
+  const style = useAnimatedStyle(() => ({
+    opacity: progress.value,
+    transform: [{ translateY: (1 - progress.value) * 16 }],
+  }));
+
+  return (
+    <Animated.View style={style}>
+      <TripCard trip={trip} />
+    </Animated.View>
+  );
+}
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.surface,
+    backgroundColor: theme.colors.paper,
   },
   fade: {
     flex: 1,
@@ -169,16 +224,15 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingHorizontal: theme.spacing.space200,
-    paddingTop: theme.spacing.space300,
-    // Room for the floating tab bar, so the last card is never
-    // hidden behind it.
+    paddingTop: theme.spacing.space150,
     paddingBottom: theme.tabs.contentBottomPadding,
   },
   header: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
-    marginBottom: theme.spacing.space400,
+    marginBottom: theme.spacing.space300,
+    gap: theme.spacing.space150,
   },
   greetingBlock: {
     flex: 1,
@@ -190,29 +244,32 @@ const styles = StyleSheet.create({
     gap: theme.spacing.space100,
     flexShrink: 0,
   },
+  date: {
+    ...theme.typography.caption,
+    fontWeight: '600',
+    color: theme.colors.textSubtle,
+    marginBottom: theme.spacing.space050,
+  },
   heading: {
-    ...theme.typography.screenTitle,
+    ...theme.typography.display,
     color: theme.colors.text,
   },
-  date: {
-    ...theme.typography.secondary,
-    color: theme.colors.textSubtle,
-    marginTop: theme.spacing.space050,
-  },
-  // Brand-blue circle with the user's initials, white on blue.
-  // Decorative: the greeting already says the name, so it is
-  // hidden from assistive tech.
+  // Ink disc: the avatar is decoration, since the greeting already
+  // names the user, so it can be the strongest small shape without
+  // competing with the greeting.
   avatar: {
     width: theme.home.avatarSize,
     height: theme.home.avatarSize,
     borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.backgroundBrandBold,
+    backgroundColor: theme.colors.ink900,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarText: {
-    ...theme.typography.buttonLabel,
-    color: theme.colors.textInverse,
+    fontSize: theme.typography.body.fontSize,
+    fontWeight: '600',
+    lineHeight: theme.typography.body.lineHeight,
+    color: theme.colors.onInk,
   },
   body: {
     ...theme.typography.body,
@@ -221,40 +278,14 @@ const styles = StyleSheet.create({
     marginTop: theme.spacing.space100,
   },
   settingsButton: {
-    width: 48,
-    height: 48,
+    width: 44,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.surface,
   },
-  planButton: {
-    backgroundColor: theme.colors.backgroundBrandBold,
-    borderRadius: theme.radius.medium,
-    minHeight: 56,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: theme.spacing.space150,
-  },
-  planButtonText: {
-    ...theme.typography.buttonLabel,
-    color: theme.colors.textInverse,
-  },
-  sectionTitle: {
-    ...theme.typography.sectionTitle,
-    color: theme.colors.text,
-    marginBottom: theme.spacing.space200,
-  },
-  empty: {
-    alignItems: 'center',
-    paddingTop: theme.spacing.space400,
-  },
-  emptyHeading: {
-    ...theme.typography.screenTitle,
-    color: theme.colors.text,
-  },
-  emptyBody: {
-    ...theme.typography.body,
-    color: theme.colors.textSubtle,
-    marginTop: theme.spacing.space100,
-    marginBottom: theme.spacing.space300,
+  settingsButtonPressed: {
+    transform: [{ scale: theme.motion.pressScale }],
   },
 });

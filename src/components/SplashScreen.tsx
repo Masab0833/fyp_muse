@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.surface,
+    backgroundColor: theme.colors.paper,
   },
   logo: {
     width: LOGO_SIZE,

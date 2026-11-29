@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
     height: RING_SIZE,
     borderRadius: theme.radius.full,
     borderWidth: 2,
-    borderColor: theme.colors.border,
+    borderColor: theme.colors.hairline,
     borderTopColor: theme.colors.brand,
   },
   logo: {

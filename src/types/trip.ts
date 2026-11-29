@@ -16,6 +16,11 @@ export type SavedTrip = {
   id: string;
   places: string;
   dates: string;
+  // Length in days, inclusive of both dates. Stored rather than
+  // re-derived from the display string: the card shows a formatted
+  // range, and parsing display text back into a number is how
+  // dates drift.
+  days: number;
   safety: TripSafety;
   photo: TripPhoto;
 };

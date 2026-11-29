@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
     borderColor: theme.colors.borderInput,
-    borderRadius: theme.auth.fieldRadius,
+    borderRadius: theme.radius.control,
     minHeight: theme.auth.fieldHeight,
     paddingHorizontal: theme.spacing.space150,
     marginBottom: theme.spacing.space200,

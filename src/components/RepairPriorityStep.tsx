@@ -36,9 +36,6 @@ export default function RepairPriorityStep({
 
   return (
     <View>
-      <Text testID="step-heading" style={styles.heading}>
-        What matters most if something goes wrong?
-      </Text>
       <Text style={styles.subline}>
         If a road is blocked, we&apos;ll protect this first.
       </Text>
@@ -60,14 +57,19 @@ export default function RepairPriorityStep({
                 pressed ? styles.cardPressed : null,
               ]}
             >
-              <Text style={styles.cardLabel}>{label}</Text>
+              <Text
+                style={[styles.cardLabel, selected ? styles.cardLabelSelected : null]}
+              >
+                {label}
+              </Text>
               {selected ? (
-                <Ionicons
-                  testID={`priority-check-${option}`}
-                  name="checkmark-circle"
-                  size={28}
-                  color={theme.colors.brand}
-                />
+                <View testID={`priority-check-${option}`} style={styles.check}>
+                  <Ionicons
+                    name="checkmark"
+                    size={16}
+                    color={theme.colors.ink900}
+                  />
+                </View>
               ) : null}
             </Pressable>
           );
@@ -78,11 +80,6 @@ export default function RepairPriorityStep({
 }
 
 const styles = StyleSheet.create({
-  heading: {
-    ...theme.typography.screenTitle,
-    color: theme.colors.text,
-    marginBottom: theme.spacing.space150,
-  },
   subline: {
     ...theme.typography.body,
     color: theme.colors.text,
@@ -101,19 +98,32 @@ const styles = StyleSheet.create({
     paddingVertical: theme.spacing.space200,
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.radius.large,
+    borderColor: theme.colors.hairline,
+    borderRadius: theme.radius.control,
   },
+  // The picked card fills with ink: the same treatment as a picked
+  // interest chip, so "picked" looks the same everywhere in the flow.
   cardSelected: {
-    borderWidth: 2,
-    borderColor: theme.colors.borderSelected,
+    backgroundColor: theme.colors.ink900,
+    borderColor: theme.colors.ink900,
   },
   cardPressed: {
-    opacity: 0.92,
+    transform: [{ scale: theme.motion.pressScale }],
   },
   cardLabel: {
     ...theme.typography.heading,
     color: theme.colors.text,
     flex: 1,
+  },
+  cardLabelSelected: {
+    color: theme.colors.onInk,
+  },
+  check: {
+    width: 28,
+    height: 28,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.onInk,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

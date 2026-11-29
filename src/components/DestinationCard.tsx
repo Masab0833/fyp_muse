@@ -4,14 +4,15 @@ import { theme } from '../theme';
 import type { Destination } from '../data/destinations';
 import type { DestinationId } from '../types/trip-setup';
 
-// One destination card on setup step 3: a photo on top, the name
-// and a "From PKR X a day" line under it. The cost line is the low
-// end of the mid-band day cost range in the dataset, so the user
-// can see why "Suggest for me" picked what it picked. Tapping
-// toggles the place: a selected card gets a 2px brand border and
-// a checkmark on the photo, plus the selected state for assistive
-// tech, so selection is never colour alone. The photo is
-// decorative: the name text carries the same information.
+// One destination card on setup step 3: a photo on top under the
+// standard ink wash, the name and a "From PKR X a day" line under
+// it. The cost line is the low end of the mid-band day cost range
+// in the dataset, so the user can see why "Suggest for me" picked
+// what it picked. Tapping toggles the place: a selected card gets a
+// 2px brand border and an ink check disc on the photo, plus the
+// selected state for assistive tech, so selection is never colour
+// alone. The photo is decorative: the name carries the same
+// information.
 
 // The photos already live in assets/images: the Hunza Valley photo
 // is the login background, the Saiful Muluk photo is the signup
@@ -64,15 +65,21 @@ export default function DestinationCard({
           importantForAccessibility="no"
           accessibilityElementsHidden
         />
+        <View
+          style={styles.photoWash}
+          pointerEvents="none"
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+        />
         {selected ? (
           <View
             testID={`destination-check-${destination.id}`}
             style={styles.check}
           >
             <Ionicons
-              name="checkmark-circle"
-              size={28}
-              color={theme.colors.brand}
+              name="checkmark"
+              size={16}
+              color={theme.colors.onInk}
             />
           </View>
         ) : null}
@@ -90,8 +97,8 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.radius.large,
+    borderColor: theme.colors.hairline,
+    borderRadius: theme.radius.control,
     overflow: 'hidden',
   },
   cardSelected: {
@@ -99,10 +106,18 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.borderSelected,
   },
   cardPressed: {
-    opacity: 0.92,
+    transform: [{ scale: theme.motion.pressScale }],
   },
   photoWrap: {
     position: 'relative',
+  },
+  // The standard photo wash at a lighter strength than a hero: a
+  // pick card is a thumbnail, not a headline, so it only needs
+  // enough wash to unify nine photos from different sources.
+  photoWash: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: theme.colors.ink950,
+    opacity: 0.18,
   },
   photo: {
     width: '100%',
@@ -115,7 +130,7 @@ const styles = StyleSheet.create({
     width: 28,
     height: 28,
     borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.surface,
+    backgroundColor: theme.colors.ink900,
     alignItems: 'center',
     justifyContent: 'center',
   },

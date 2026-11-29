@@ -123,78 +123,86 @@ export default function TabBar({
   };
 
   return (
-    <View
-      testID="tab-bar"
-      style={[
-        styles.container,
-        { bottom: insets.bottom + theme.tabs.barMarginBottom },
-      ]}
-      pointerEvents="box-none"
-    >
+    <>
       <View
-        testID="tab-bar-pill"
-        style={styles.bar}
-        onLayout={(event) => {
-          setBarWidth(event.nativeEvent.layout.width);
-        }}
+        style={styles.scrim}
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no"
+      />
+      <View
+        testID="tab-bar"
+        style={[
+          styles.container,
+          { bottom: insets.bottom + theme.tabs.barMarginBottom },
+        ]}
+        pointerEvents="box-none"
       >
-        {barWidth > 0 ? (
-          <TabBarBackground
-            discX={discX}
-            dipDepth={dipDepth}
-            barWidth={barWidth}
-          />
-        ) : null}
+        <View
+          testID="tab-bar-pill"
+          style={styles.bar}
+          onLayout={(event) => {
+            setBarWidth(event.nativeEvent.layout.width);
+          }}
+        >
+          {barWidth > 0 ? (
+            <TabBarBackground
+              discX={discX}
+              dipDepth={dipDepth}
+              barWidth={barWidth}
+            />
+          ) : null}
 
-        <View style={styles.tabsRow}>
-          {state.routes.map((route, index) => {
-            const tab = TABS.find((entry) => entry.name === route.name);
-            if (tab === undefined) {
-              return null;
-            }
-            const isFocused = state.index === index;
-            return (
-              <Pressable
-                key={route.key}
-                testID={`tab-${tab.name}`}
-                accessibilityRole="button"
-                accessibilityState={{ selected: isFocused }}
-                accessibilityLabel={tab.title}
-                onPress={() => onPressTab(index)}
-                style={styles.tab}
-              >
-                <TabBarSlotIcon
-                  icon={tab.iconOutline}
-                  slotX={slotCenter(index)}
-                  discX={discX}
-                />
-                <Text
-                  style={[
-                    styles.label,
-                    {
-                      color: isFocused
-                        ? theme.tabs.labelActive
-                        : theme.tabs.labelInactive,
-                    },
-                  ]}
+          <View style={styles.tabsRow}>
+            {state.routes.map((route, index) => {
+              const tab = TABS.find((entry) => entry.name === route.name);
+              if (tab === undefined) {
+                return null;
+              }
+              const isFocused = state.index === index;
+              return (
+                <Pressable
+                  key={route.key}
+                  testID={`tab-${tab.name}`}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isFocused }}
+                  accessibilityLabel={tab.title}
+                  onPress={() => onPressTab(index)}
+                  style={styles.tab}
                 >
-                  {tab.title}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+                  <TabBarSlotIcon
+                    icon={tab.iconOutline}
+                    slotX={slotCenter(index)}
+                    discX={discX}
+                  />
+                  <Text
+                    style={[
+                      styles.label,
+                      {
+                        color: isFocused
+                          ? theme.colors.onInk
+                          : theme.colors.onInkMuted,
+                      },
+                    ]}
+                  >
+                    {tab.title}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
 
-        {barWidth > 0 ? (
-          <TabBarDisc
-            discX={discX}
-            sinkFactor={sinkFactor}
-            settled={settled}
-            barWidth={barWidth}
-          />
-        ) : null}
+          {barWidth > 0 ? (
+            <TabBarDisc
+              discX={discX}
+              sinkFactor={sinkFactor}
+              settled={settled}
+              barWidth={barWidth}
+            />
+          ) : null}
+        </View>
       </View>
-    </View>
+    </>
   );
 }
 
@@ -205,6 +213,18 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: theme.tabs.barMarginHorizontal,
     right: theme.tabs.barMarginHorizontal,
+  },
+  // A paper wash under the floating bar, so a list scrolling out of
+  // view fades instead of crossing the bar at full contrast. It is
+  // paper coloured, not ink, so it reads as the page continuing.
+  scrim: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: theme.tabs.scrimHeight,
+    backgroundColor: theme.colors.paper,
+    opacity: 0.92,
   },
   bar: {
     position: 'relative',

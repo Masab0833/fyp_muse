@@ -65,9 +65,6 @@ export default function PlacesStep({
       contentContainerStyle={styles.list}
       ListHeaderComponent={
         <View>
-          <Text testID="step-heading" style={styles.heading}>
-            Where do you want to go?
-          </Text>
           <Pressable
             testID="suggest-for-me"
             accessibilityRole="button"
@@ -81,12 +78,12 @@ export default function PlacesStep({
             <Ionicons
               name="sparkles-outline"
               size={20}
-              color={theme.colors.brand}
+              color={theme.colors.onInk}
             />
             <Text style={styles.suggestButtonText}>Suggest for me</Text>
           </Pressable>
           <Text style={styles.suggestNote}>
-            Picks the 3 cheapest places for now.
+            We pick three cheap places you can change.
           </Text>
         </View>
       }
@@ -103,33 +100,26 @@ const styles = StyleSheet.create({
     gap: theme.spacing.space150,
     marginBottom: theme.spacing.space150,
   },
-  heading: {
-    ...theme.typography.screenTitle,
-    color: theme.colors.text,
-    marginBottom: theme.spacing.space300,
-  },
   suggestButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: theme.spacing.space100,
     minHeight: 48,
-    borderWidth: 1,
-    borderColor: theme.colors.brand,
-    borderRadius: theme.radius.medium,
-    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.control,
+    backgroundColor: theme.colors.ink900,
   },
   suggestButtonPressed: {
-    opacity: 0.92,
+    transform: [{ scale: theme.motion.pressScale }],
   },
   suggestButtonText: {
     ...theme.typography.buttonLabel,
-    color: theme.colors.brand,
+    color: theme.colors.onInk,
   },
   suggestNote: {
     ...theme.typography.caption,
     color: theme.colors.textSubtle,
     marginTop: theme.spacing.space100,
-    marginBottom: theme.spacing.space300,
+    marginBottom: theme.spacing.space200,
   },
 });

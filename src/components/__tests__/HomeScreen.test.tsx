@@ -27,6 +27,10 @@ jest.mock('react-native-reanimated', () => {
     useAnimatedStyle: (fn: () => object) => fn(),
     useReducedMotion: () => false,
     withTiming: (value: number) => value,
+    // The staggered row entrance delays its timing. The stand-in
+    // applies the delay immediately, so every row renders visible
+    // and the assertions below still test content, not timing.
+    withDelay: (_delay: number, animation: unknown) => animation,
   };
 });
 
@@ -114,7 +118,7 @@ describe('HomeScreen', () => {
     ).toBeNull();
   });
 
-  it('shows a photo on each trip card', async () => {
+  it('shows a photo for the hero trip and for the remaining cards', async () => {
     const { getByTestId } = await renderScreen({ userId: 'masab' });
     // The photos are decorative and hidden from assistive tech,
     // so these queries opt into hidden elements too.
@@ -142,19 +146,32 @@ describe('HomeScreen', () => {
     expect(onOpenSettings).toHaveBeenCalledTimes(1);
   });
 
-  it('lists the saved trips with places, dates and safety words', async () => {
-    const { getByText, getByTestId } = await renderScreen({
+  it('features the next trip in the hero and lists the rest as cards', async () => {
+    const { getByText, getByTestId, queryByTestId } = await renderScreen({
       userId: 'masab',
     });
+    // The first trip is the hero, so its photo and safety lozenge
+    // carry the hero testIDs, and it is not repeated as a card.
+    expect(
+      getByTestId('trip-photo-sample-hunza-skardu', {
+        includeHiddenElements: true,
+      }),
+    ).toBeTruthy();
+    expect(getByTestId('trip-safety-sample-hunza-skardu')).toBeTruthy();
+    expect(queryByTestId('trip-card-sample-hunza-skardu')).toBeNull();
     expect(getByText('Hunza to Skardu')).toBeTruthy();
-    expect(getByText('12-18 Dec 2026')).toBeTruthy();
+    expect(getByText('12-18 Dec 2026 · 7 days')).toBeTruthy();
+    // Every other trip is a card, with its photo and lozenge.
+    expect(getByTestId('trip-card-sample-swat-naran')).toBeTruthy();
+    expect(
+      getByTestId('trip-photo-sample-swat-naran', {
+        includeHiddenElements: true,
+      }),
+    ).toBeTruthy();
+    expect(getByTestId('trip-safety-sample-swat-naran')).toBeTruthy();
     expect(getByText('Swat to Naran')).toBeTruthy();
     expect(getByText('19-24 Dec 2026')).toBeTruthy();
-    expect(getByTestId('trip-card-sample-hunza-skardu')).toBeTruthy();
-    expect(getByTestId('trip-card-sample-swat-naran')).toBeTruthy();
-    // Safety is a dot plus a word, never colour alone.
-    expect(getByTestId('trip-safety-sample-hunza-skardu')).toBeTruthy();
-    expect(getByTestId('trip-safety-sample-swat-naran')).toBeTruthy();
+    // Safety is an icon plus a word, never colour alone.
     expect(getByText('Safe')).toBeTruthy();
     expect(getByText('Watch')).toBeTruthy();
   });
@@ -164,7 +181,11 @@ describe('HomeScreen', () => {
       await renderScreen({ userId: 'masab', trips: [] });
     expect(getByTestId('empty-trips')).toBeTruthy();
     expect(getByText('No trips yet')).toBeTruthy();
-    expect(getByText('Plan your first one.')).toBeTruthy();
+    expect(
+      getByText(
+        'Plan your first one and SafeSafar will check the roads before you go.',
+      ),
+    ).toBeTruthy();
     expect(queryByTestId('trip-card-sample-hunza-skardu')).toBeNull();
     await fireEvent.press(getByTestId('empty-plan-trip-button'));
     expect(onPlanTrip).toHaveBeenCalledTimes(1);

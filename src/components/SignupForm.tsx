@@ -259,8 +259,8 @@ const styles = StyleSheet.create({
     width: '100%',
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.auth.cardRadius,
+    borderColor: theme.colors.hairline,
+    borderRadius: theme.radius.surface,
     padding: theme.auth.cardPadding,
   },
   spinner: {

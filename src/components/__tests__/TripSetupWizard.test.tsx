@@ -17,6 +17,24 @@ import {
 import { monthLabel, toIsoDate } from '../../utils/date';
 import TripSetupRoute from '../../../app/trip-setup';
 
+// Reanimated is a native animation library: under Jest it is
+// replaced with a plain stand-in, as in TabBar.test.tsx. The band's
+// progress fill animates with a shared value; the stand-in runs the
+// style function once, so the structure and the accessible progress
+// value are testable, and the real animation is judged on a phone.
+jest.mock('react-native-reanimated', () => ({
+  __esModule: true,
+  default: {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    View: require('react-native').View,
+  },
+  useSharedValue: (initial: number) => ({ value: initial }),
+  useAnimatedStyle: (fn: () => object) => fn(),
+  useReducedMotion: () => false,
+  withTiming: (value: number) => value,
+  withDelay: (_delay: number, animation: unknown) => animation,
+}));
+
 // The router is mocked with fresh jest functions created inside the
 // factory: the factory cannot reference variables from this file,
 // so the mocked router is read back through the import above and
@@ -50,7 +68,12 @@ describe('trip setup wizard, step 1', () => {
   it('shows Step 1 of 6 with the progress filled 1 of 6', async () => {
     const { getByTestId, getByText } = await render(<TripSetupRoute />);
     expect(getByText('Step 1 of 6')).toBeTruthy();
-    expect(getByTestId('wizard-progress-fill')).toHaveStyle({ flex: 1 });
+    expect(getByTestId('wizard-progress-track').props.accessibilityValue).toEqual({
+      min: 1,
+      max: 6,
+      now: 1,
+      text: 'Step 1 of 6',
+    });
   });
 
   it('opens the dropdown and lists the 10 cities in order', async () => {
@@ -105,7 +128,12 @@ describe('trip setup wizard, step 1', () => {
     await fireEvent.press(getByTestId('wizard-next-button'));
     expect(getByText('When are you going?')).toBeTruthy();
     expect(getByText('Step 2 of 6')).toBeTruthy();
-    expect(getByTestId('wizard-progress-fill')).toHaveStyle({ flex: 2 });
+    expect(getByTestId('wizard-progress-track').props.accessibilityValue).toEqual({
+      min: 1,
+      max: 6,
+      now: 2,
+      text: 'Step 2 of 6',
+    });
   });
 
   it('back on step 2 returns to step 1 with the city kept', async () => {
@@ -284,7 +312,12 @@ describe('trip setup wizard, step 2', () => {
     await fireEvent.press(getByTestId('wizard-next-button'));
     expect(getByText('Where do you want to go?')).toBeTruthy();
     expect(getByText('Step 3 of 6')).toBeTruthy();
-    expect(getByTestId('wizard-progress-fill')).toHaveStyle({ flex: 3 });
+    expect(getByTestId('wizard-progress-track').props.accessibilityValue).toEqual({
+      min: 1,
+      max: 6,
+      now: 3,
+      text: 'Step 3 of 6',
+    });
     expect(getAllByTestId(/^destination-card-/)).toHaveLength(9);
   });
 });
@@ -421,7 +454,12 @@ describe('trip setup wizard, step 3', () => {
     await fireEvent.press(getByTestId('wizard-next-button'));
     expect(getByText('What do you enjoy?')).toBeTruthy();
     expect(getByText('Step 4 of 6')).toBeTruthy();
-    expect(getByTestId('wizard-progress-fill')).toHaveStyle({ flex: 4 });
+    expect(getByTestId('wizard-progress-track').props.accessibilityValue).toEqual({
+      min: 1,
+      max: 6,
+      now: 4,
+      text: 'Step 4 of 6',
+    });
     expect(getAllByTestId(/^interest-chip-/)).toHaveLength(6);
   });
 
@@ -576,7 +614,12 @@ describe('trip setup wizard, step 4', () => {
     await fireEvent.press(getByTestId('wizard-next-button'));
     expect(getByText('Budget and group')).toBeTruthy();
     expect(getByText('Step 5 of 6')).toBeTruthy();
-    expect(getByTestId('wizard-progress-fill')).toHaveStyle({ flex: 5 });
+    expect(getByTestId('wizard-progress-track').props.accessibilityValue).toEqual({
+      min: 1,
+      max: 6,
+      now: 5,
+      text: 'Step 5 of 6',
+    });
     // The default budget is PKR 60,000 over the 5-day trip.
     expect(getByText('About PKR 12,000 per day')).toBeTruthy();
   });
@@ -782,9 +825,14 @@ describe('trip setup wizard, step 5', () => {
     );
     await goToStep5(getByTestId);
     await fireEvent.press(getByTestId('wizard-next-button'));
-    expect(getByText('What matters most if something goes wrong?')).toBeTruthy();
+    expect(getByText('What matters most?')).toBeTruthy();
     expect(getByText('Step 6 of 6')).toBeTruthy();
-    expect(getByTestId('wizard-progress-fill')).toHaveStyle({ flex: 6 });
+    expect(getByTestId('wizard-progress-track').props.accessibilityValue).toEqual({
+      min: 1,
+      max: 6,
+      now: 6,
+      text: 'Step 6 of 6',
+    });
     expect(getAllByTestId(/^priority-card-/)).toHaveLength(3);
   });
 });
@@ -845,7 +893,7 @@ describe('trip setup wizard, step 6', () => {
     );
     await goToStep6(getByTestId);
     expect(
-      getByText('What matters most if something goes wrong?'),
+      getByText('What matters most?'),
     ).toBeTruthy();
     expect(
       getByText("If a road is blocked, we'll protect this first."),

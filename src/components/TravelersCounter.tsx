@@ -43,7 +43,7 @@ export default function TravelersCounter({
           name="remove"
           size={24}
           color={
-            canDecrease ? theme.colors.text : theme.colors.textSubtlest
+            canDecrease ? theme.colors.onInk : theme.colors.textDisabled
           }
         />
       </Pressable>
@@ -77,7 +77,7 @@ export default function TravelersCounter({
           name="add"
           size={24}
           color={
-            canIncrease ? theme.colors.text : theme.colors.textSubtlest
+            canIncrease ? theme.colors.onInk : theme.colors.textDisabled
           }
         />
       </Pressable>
@@ -96,13 +96,11 @@ const styles = StyleSheet.create({
     height: theme.wizard.travelerCounterButtonSize,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.borderInput,
+    backgroundColor: theme.colors.ink900,
     borderRadius: theme.radius.full,
   },
   buttonDisabled: {
-    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.surfaceSunken,
   },
   buttonPressed: {
     opacity: 0.92,

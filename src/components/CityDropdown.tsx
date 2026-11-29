@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
     borderColor: theme.colors.borderInput,
-    borderRadius: theme.radius.medium,
+    borderRadius: theme.radius.control,
   },
   fieldOpen: {
     borderWidth: 2,
@@ -119,13 +119,20 @@ const styles = StyleSheet.create({
     ...theme.typography.body,
     color: theme.colors.textSubtlest,
   },
+  // The open list is a sheet over the page: its own border and the
+  // raised shadow, so it never looks like part of the field.
   listCard: {
     marginTop: theme.spacing.space100,
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderRadius: theme.radius.large,
+    borderColor: theme.colors.hairline,
+    borderRadius: theme.radius.control,
     overflow: 'hidden',
+    shadowColor: theme.elevation.raised.color,
+    shadowOpacity: theme.elevation.raised.opacity,
+    shadowRadius: theme.elevation.raised.radius,
+    shadowOffset: { width: 0, height: theme.elevation.raised.offsetY },
+    elevation: theme.elevation.raised.elevation,
   },
   list: {
     maxHeight: theme.wizard.dropdownListMaxHeight,
@@ -137,7 +144,7 @@ const styles = StyleSheet.create({
     minHeight: theme.wizard.dropdownOptionHeight,
     paddingHorizontal: theme.spacing.space200,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
+    borderBottomColor: theme.colors.hairline,
   },
   // The last row needs no divider: the card's own border is
   // already there.
