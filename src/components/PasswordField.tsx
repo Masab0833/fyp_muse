@@ -6,12 +6,13 @@ import FieldIcon from './FieldIcon';
 
 // The password field, in the reference card's shape: a tall box with
 // a leading icon, the field name as the placeholder, and the Show/Hide
-// toggle at the right. There is no visible label above the field, as
-// in the reference; that is a deliberate deviation from DESIGN.md's
-// label rule, and the field keeps its accessible name through
-// accessibilityLabel instead. The toggle is plain text, not a drawn
-// eye: a word is clearer than a shape here. Owns its own focus ring
-// and visibility state.
+// toggle at the right. The box is 80% of the card width, centred, as
+// in the reference; it is not edge to edge. There is no visible label
+// above the field, as in the reference; that is a deliberate deviation
+// from DESIGN.md's label rule, and the field keeps its accessible name
+// through accessibilityLabel instead. The toggle is plain text, not a
+// drawn eye: a word is clearer than a shape here. Owns its own focus
+// ring and visibility state.
 type PasswordFieldProps = {
   value: string;
   onChangeText: (value: string) => void;
@@ -73,6 +74,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: theme.spacing.space150,
+    width: theme.auth.fieldWidth,
+    alignSelf: 'center',
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
     borderColor: theme.colors.borderInput,

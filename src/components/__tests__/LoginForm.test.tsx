@@ -1,4 +1,4 @@
-import { AccessibilityInfo } from 'react-native';
+import { AccessibilityInfo, StyleSheet } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import {
   afterEach,
@@ -70,6 +70,26 @@ describe('LoginForm', () => {
     const { getByTestId } = await renderForm();
     expect(getByTestId('login-background')).toBeTruthy();
     expect(getByTestId('login-card')).toBeTruthy();
+  });
+
+  it('straddles the button over the card bottom edge, with narrower fields', async () => {
+    const { getByTestId } = await renderForm();
+    // The button is 56 tall and overlaps the edge by half its height:
+    // a negative top margin of 28, so 28pt sits in the card and 28pt
+    // out on the photo, as in the reference. It is 60% of the card
+    // width, not edge to edge.
+    const button = getByTestId('login-button');
+    const buttonStyle = StyleSheet.flatten(button.props.style);
+    expect(buttonStyle.marginTop).toBe(-28);
+    expect(buttonStyle.width).toBe('60%');
+    // The fields are 80% of the card width, centred, as in the
+    // reference. The field's parent is the box that carries the width.
+    const emailField = getByTestId('email-field');
+    const emailBox = emailField.parent;
+    expect(emailBox).not.toBeNull();
+    const boxStyle = StyleSheet.flatten(emailBox!.props.style);
+    expect(boxStyle.width).toBe('80%');
+    expect(boxStyle.alignSelf).toBe('center');
   });
 
   it('shows the error line for wrong details', async () => {

@@ -112,7 +112,16 @@ export const theme = {
   // that reference, not from the Atlassian tokens above. The 28px card
   // radius and the caps letter-spaced heading are deliberate
   // deviations from DESIGN.md; the pill button keeps brand blue,
-  // never warning amber.
+  // never warning amber. The button straddles the card's bottom edge:
+  // it is 56 tall and overlaps the edge by 28, half its height, so
+  // the link below the card needs a top margin of 52 (28 to clear
+  // the button's lower half, then a 24 gap). The fields are 80% of
+  // the card width, centred, as in the reference. The title-area logo
+  // is the original blue mark with a transparent background
+  // (assets/images/logo-mark.png), rendered directly on the photo with
+  // no tile or card around it: the design has blue in it, so the mark
+  // keeps its brand blue, and the white circle inside the pin stays
+  // white. The all-white logo is not used here.
   auth: {
     cardRadius: 28,
     cardPadding: 24,
@@ -120,8 +129,12 @@ export const theme = {
     fieldRadius: 12,
     fieldIconSize: 36,
     fieldIconGlyph: 20,
+    fieldWidth: '80%' as const,
     buttonHeight: 56,
-    buttonWidth: '80%' as const,
+    buttonWidth: '60%' as const,
+    buttonOverlap: 28,
+    belowCardMarginTop: 52,
+    logoMarkSize: 104,
     headingFontSize: 15,
     headingLetterSpacing: 2,
   },

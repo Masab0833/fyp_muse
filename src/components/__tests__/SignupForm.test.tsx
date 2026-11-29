@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AccessibilityInfo, Text } from 'react-native';
+import { AccessibilityInfo, StyleSheet, Text } from 'react-native';
 import { act, fireEvent, render } from '@testing-library/react-native';
 import type { RenderResult } from '@testing-library/react-native';
 import {
@@ -80,6 +80,26 @@ describe('SignupForm', () => {
     const { getByTestId } = await renderForm();
     expect(getByTestId('signup-background')).toBeTruthy();
     expect(getByTestId('signup-card')).toBeTruthy();
+  });
+
+  it('straddles the button over the card bottom edge, with narrower fields', async () => {
+    const { getByTestId } = await renderForm();
+    // The button is 56 tall and overlaps the edge by half its height:
+    // a negative top margin of 28, so 28pt sits in the card and 28pt
+    // out on the photo, as in the reference. It is 60% of the card
+    // width, not edge to edge.
+    const button = getByTestId('create-account-button');
+    const buttonStyle = StyleSheet.flatten(button.props.style);
+    expect(buttonStyle.marginTop).toBe(-28);
+    expect(buttonStyle.width).toBe('60%');
+    // The fields are 80% of the card width, centred, as in the
+    // reference. The field's parent is the box that carries the width.
+    const nameField = getByTestId('name-field');
+    const nameBox = nameField.parent;
+    expect(nameBox).not.toBeNull();
+    const boxStyle = StyleSheet.flatten(nameBox!.props.style);
+    expect(boxStyle.width).toBe('80%');
+    expect(boxStyle.alignSelf).toBe('center');
   });
 
   it('shows an error under each empty field', async () => {

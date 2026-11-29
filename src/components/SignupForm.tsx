@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ComponentRef } from 'react';
 import {
-  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -16,6 +15,7 @@ import { useAuth } from '../store/AuthContext';
 import { theme } from '../theme';
 import type { SignupErrors } from '../utils/auth';
 import { validateSignup } from '../utils/auth';
+import AuthLogo from './AuthLogo';
 import AuthSpinner from './AuthSpinner';
 import EmailField from './EmailField';
 import NameField from './NameField';
@@ -23,18 +23,18 @@ import PasswordField from './PasswordField';
 import SignupBackground from './SignupBackground';
 
 // The signup screen, restyled to the reference card the user shared:
-// the white PinPeak mark in the title area over the darkened
-// Shangrila photo, the form in one large rounded white card, a pill
-// button in brand blue, and the link below the card in white on the
-// photo. The heading is caps with letter spacing, as in the
+// the blue PinPeak mark in a white rounded tile over the darkened
+// Saif-ul-Malook photo, the form in one large rounded white card, and
+// the pill button straddling the card's bottom edge, half in and half
+// out, as in the reference. The fields are 80% of the card width,
+// centred. The heading is caps with letter spacing, as in the
 // reference; that is a deliberate deviation from DESIGN.md's
 // sentence-case rule. The button stays brand blue, never the
 // reference amber: amber is our warning colour, and an amber primary
-// button would read as an alert. Behaviour and copy are unchanged: a
-// new account is added to the shared list and can log in during the
-// same session; it lives in memory only, since there is no backend
-// yet. No em dashes, no quotes.
-const LOGO_SIZE = 112;
+// button would read as an alert. The all-white logo is no longer used
+// here. Behaviour and copy are unchanged: a new account is added to
+// the shared list and can log in during the same session; it lives in
+// memory only, since there is no backend yet. No em dashes, no quotes.
 const SPINNER_DELAY = 900;
 
 type SignupFormProps = {
@@ -103,13 +103,7 @@ export default function SignupForm({
       <SignupBackground>
         <SafeAreaView style={styles.container}>
           <View style={styles.centered}>
-            <Image
-              testID="signup-logo"
-              source={require('../../assets/images/logo-white.png')}
-              style={styles.logo}
-              accessibilityRole="image"
-              accessibilityLabel="SafeSafar logo"
-            />
+            <AuthLogo testID="signup-logo" />
             <View testID="signup-card" style={styles.card}>
               <Text style={styles.heading}>CREATE ACCOUNT</Text>
               <Text style={styles.body}>
@@ -128,13 +122,7 @@ export default function SignupForm({
       <SignupBackground>
         <SafeAreaView style={styles.container}>
           <View style={styles.centered}>
-            <Image
-              testID="signup-logo"
-              source={require('../../assets/images/logo-white.png')}
-              style={styles.logo}
-              accessibilityRole="image"
-              accessibilityLabel="SafeSafar logo"
-            />
+            <AuthLogo testID="signup-logo" />
             <View testID="signup-card" style={styles.card}>
               <View style={styles.spinner}>
                 <AuthSpinner />
@@ -157,13 +145,7 @@ export default function SignupForm({
             contentContainerStyle={styles.content}
             keyboardShouldPersistTaps="handled"
           >
-            <Image
-              testID="signup-logo"
-              source={require('../../assets/images/logo-white.png')}
-              style={styles.logo}
-              accessibilityRole="image"
-              accessibilityLabel="SafeSafar logo"
-            />
+            <AuthLogo testID="signup-logo" />
             <View testID="signup-card" style={styles.card}>
               <Text style={styles.heading}>CREATE ACCOUNT</Text>
 
@@ -215,16 +197,22 @@ export default function SignupForm({
                   {errors.password}
                 </Text>
               ) : null}
-
-              <Pressable
-                testID="create-account-button"
-                accessibilityRole="button"
-                onPress={submit}
-                style={styles.button}
-              >
-                <Text style={styles.buttonText}>Create account</Text>
-              </Pressable>
             </View>
+
+            {/* The button straddles the card's bottom edge, half in
+            and half out, as in the reference. It sits outside the
+            card with a negative top margin of half its height, so no
+            rounded corner can clip it, and the overlap stays exactly
+            28pt whatever the card's height is: an error line only
+            grows the card, it never moves the button. */}
+            <Pressable
+              testID="create-account-button"
+              accessibilityRole="button"
+              onPress={submit}
+              style={styles.button}
+            >
+              <Text style={styles.buttonText}>Create account</Text>
+            </Pressable>
 
             <View style={styles.belowCard}>
               <Text style={styles.belowCardText}>
@@ -263,17 +251,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: theme.spacing.space200,
   },
-  // The white mark in the title area, over the darkened photo. It is
-  // the white version of the PinPeak mark (logo-white.png), made from
-  // the same source mark: the blue mark on a white square would read
-  // as a white box on the photo. Verified against a mockup built from
-  // the real photo: the white mark reads clearly at this size.
-  logo: {
-    width: LOGO_SIZE,
-    height: LOGO_SIZE,
-    alignSelf: 'center',
-    marginBottom: theme.spacing.space400,
-  },
   // The reference card: very large radius and roomy padding. The
   // radius is the reference value, not a DESIGN.md token; the card
   // stays solid white, never frosted glass, so every field stays
@@ -302,15 +279,21 @@ const styles = StyleSheet.create({
     marginTop: theme.spacing.space100,
     marginBottom: theme.spacing.space300,
   },
+  // Each error line lines up with its field: 80% of the card width,
+  // centred, so its left edge meets the fields' left edge.
   error: {
     ...theme.typography.secondary,
     color: theme.colors.danger.text,
+    width: theme.auth.fieldWidth,
+    alignSelf: 'center',
     marginTop: theme.spacing.space100,
     marginBottom: theme.spacing.space200,
   },
-  // Pill button in brand blue, spanning most of the card width, as in
-  // the reference. Brand blue, never the reference amber: amber is
-  // the warning role in DESIGN.md.
+  // Pill button in brand blue, 60% of the card width, as in the
+  // reference. Brand blue, never the reference amber: amber is the
+  // warning role in DESIGN.md. The negative top margin pulls it up
+  // over the card's bottom edge by half its height, so it straddles
+  // the edge: 28pt in the card, 28pt out on the photo.
   button: {
     backgroundColor: theme.colors.backgroundBrandBold,
     borderRadius: theme.radius.full,
@@ -320,18 +303,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: theme.spacing.space150,
-    marginTop: theme.spacing.space200,
+    marginTop: -theme.auth.buttonOverlap,
   },
   buttonText: {
     ...theme.typography.buttonLabel,
     color: theme.colors.textInverse,
   },
   // The link below the card, white on the photo, as in the reference.
+  // The top margin clears the button's lower half, then leaves a
+  // 24pt gap; see theme.auth.belowCardMarginTop.
   belowCard: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: theme.spacing.space300,
+    marginTop: theme.auth.belowCardMarginTop,
     minHeight: 48,
   },
   belowCardText: {
