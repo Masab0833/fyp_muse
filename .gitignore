@@ -39,3 +39,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# reference screenshots saved by the image search tool
+image-search/

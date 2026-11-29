@@ -67,7 +67,7 @@ export default function RepairPriorityStep({
                   <Ionicons
                     name="checkmark"
                     size={16}
-                    color={theme.colors.textInverse}
+                    color={theme.colors.brand}
                   />
                 </View>
               ) : null}
@@ -104,10 +104,10 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: theme.elevation.card.offsetY },
     elevation: theme.elevation.card.elevation,
   },
-  // The picked card takes the brand tint, the same treatment as a
-  // picked interest chip, so "picked" looks the same in the flow.
+  // The picked card takes the solid brand fill, the same treatment as
+  // a picked interest chip, so "picked" looks the same in the flow.
   cardSelected: {
-    backgroundColor: theme.colors.brandSoft,
+    backgroundColor: theme.colors.brand,
     shadowOpacity: 0,
     elevation: 0,
   },
@@ -120,13 +120,13 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   cardLabelSelected: {
-    color: theme.colors.brand,
+    color: theme.colors.textInverse,
   },
   check: {
     width: 24,
     height: 24,
     borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.brand,
+    backgroundColor: theme.colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },

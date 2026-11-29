@@ -360,78 +360,80 @@ below still supplies the semantic roles, the type discipline, the
 spacing grid and the accessibility floor. This section records where
 the app deliberately departs from it and why.
 
+### The reference rule
+
+The user pointed at the travel-app references this design is measured
+against. Comparing those screens to the previous build named the
+problem, and it was not "wrong colours": it was **tone and
+structure**.
+
+| Reference does | This app now does |
+| --- | --- |
+| Pure white page | `canvas` is `#FFFFFF`, not beige |
+| Cool neutral greys | Cool greys (`#F4F4F6`, `#EDEDF0`). A warm grey next to blue looks dingy |
+| Accent is **solid** on the one active thing | Picked chips, priority cards and the first quick action are solid brand with white text |
+| Almost no shadow; space separates blocks | `elevation.card` is 0.04 opacity. Separation is whitespace first |
+| 20pt screen margins | `home.screenMargin` is 20 |
+| Pill field, circular quick actions, wide photo card | `QuickActions` row, pill field, 200pt photo card |
+| Big tight headline, small everything else | `display` 32/700 tracking -1, body 17, captions 12 |
+
+The most damaging specific mistake in the previous pass was using a
+pale `brandSoft` tint to mean "selected". On a white page a pale tint
+reads as **disabled**, not as chosen. Solid brand means selected; a
+quiet grey means at rest; there is no third state.
+
 ### The one rule
 
-**No black or near-black surfaces.** Every painted surface is white,
-warm grey, or a tint of brand or a semantic role. Dark text is fine;
-dark fills are not. The only dark anything is the wash on a photo,
-and that is not a UI surface.
-
-The Ink pass put `#14161A` on chips, priority cards, the travellers
-counter, the budget block, the wizard band, the Home hero and the tab
-bar. A dozen black blocks through a travel app is what made it read as
-heavy and machine-made. Black is now used for text and for nothing
-else.
+**No black or near-black surfaces, with one deliberate exception.**
+Every painted surface is white, cool grey, or brand. The exception is
+the bottom tab bar, which the user asked to keep: the dark floating
+pill with its travelling disc is the one custom piece of motion in the
+app, and it sits on top of the content rather than inside it.
 
 ### Colours
 
 | Token | Hex | Use |
 | --- | --- | --- |
-| `canvas` | `#FAF9F6` | Page background. Warm near-white, never pure white |
-| `surface` | `#FFFFFF` | Every card, sheet, bar and field container |
-| `field` | `#F3F1EC` | Input wells, chips at rest, quiet fills |
-| `text` | `#1E1C19` | Body and titles. Warm near-black, never `#000` |
-| `textSubtle` | `#5E5A53` | Secondary copy |
-| `textMuted` | `#8C877E` | Labels, placeholders, inactive icons |
-| `brand` | `#1868DB` | The one action colour |
-| `brandSoft` | `#EAF2FE` | Selected pills, tints, quiet brand surfaces |
-| `blanket` | `#0A1120` | Photo wash only. Never a surface |
-
-Vivid colour has two jobs, and no others: **brand** for actions and
-selection, and the four **semantic roles** for safety status.
+| `canvas` | `#FFFFFF` | Page. Pure white |
+| `surface` | `#FFFFFF` | Cards, sheets, bars |
+| `muted` | `#F4F4F6` | Search bars, quiet chips, icon discs |
+| `field` | `#F4F4F6` | Input wells |
+| `text` | `#111114` | Body and titles, cool near-black |
+| `textSubtle` | `#63636E` | Secondary copy |
+| `textMuted` | `#7A7A86` | Labels, placeholders. Darkened until it cleared 3:1 on a field |
+| `brand` | `#1868DB` | The one action colour, used solid |
+| `blanket` | `#0A1018` | Photo wash only, never a surface |
 
 ### Shape and depth
 
-- **Pills.** Every button, chip and tab indicator is
-  `radius.full`. Rounded pills are the single strongest signal that
-  a control is current rather than a flat rectangle.
-- **Two surface radii.** Cards and sheets are `radius.surface` (20);
-  inputs and compact controls are `radius.control` (14).
-- **Shadow instead of border.** Cards lift on
-  `elevation.card`: a low-opacity warm shadow with a large blur. No
-  card has a visible outline. Borders are kept for one hairline under
-  a bar and one divider inside a list.
-- **A coloured shadow on the primary button** (`elevation.brand`).
-  It is the only saturated shadow in the app and the reason the
-  button feels raised off the page.
+- **Pills** for every button, chip and tab indicator.
+- `radius.surface` (18) for cards and sheets; `radius.control` (12) for inputs.
+- **Shadow is whisper-quiet.** Cards lift at 0.04 opacity. If a layout
+  needs a border or a shadow to tell two blocks apart, the spacing is
+  wrong, not the shadow.
+- One saturated shadow, under the primary quick action and button.
 
 ### Type
 
-`display` (34/700) leads Home. `question` (28/700) is the wizard
-question. `screenTitle` was removed: nothing on a single-column phone
-needs three competing title sizes, and the old design used 28/700 for
-every heading, which flattened the hierarchy. Body stays 17pt; labels
-are 13/600; captions 12.
+`display` 32/700 tracking -1 leads Home. `question` 28/700 leads a
+wizard step. `sectionTitle` 19/700, `heading` 17/600, body 17/400,
+secondary 14, caption 12. The gap between display and caption is
+deliberate: reference apps get their polish from a large leading
+element followed by small supporting text, not from evenly sized
+everything.
 
-### Components that changed shape
+### Components
 
-- **Primary button:** a blue pill with a blue shadow, pressing darkens
-  it and compresses it. Disabled is a warm neutral pill with muted
-  text.
-- **City picker:** a bottom sheet over the page, not an inline list
-  that pushed the form down. The same sheet pattern is the app's one
-  way of asking for a choice from a list.
-- **Bottom tab bar:** a white floating pill with a soft shadow. The
-  active tab is a `brandSoft` pill behind its filled icon and label.
-  The dark bar and travelling disc are gone.
-- **Next trip card:** a white card with the photo across the top, the
-  safety lozenge as a frosted pill on the photo, and the details
-  underneath. The plan action has its own pill button above it and
-  never doubles as a card.
-- **Interest chips and priority cards:** white or tinted with a soft
-  shadow. Picked is `brandSoft` with a brand check, never a fill of
-  dark ink.
-- **Inputs:** filled wells with a 2px focus ring. No outlines at rest.
+- **QuickActions:** a row of circular shortcuts under the greeting.
+  First is solid brand, the rest quiet grey, each labelled underneath.
+  Every shortcut goes somewhere real; nothing links to an unbuilt screen.
+- **NextTripCard:** a 200pt photo card. Safety lozenge in the corner,
+  name and dates on a wash at the bottom. The photo is the card.
+- **Primary button:** brand pill, white label, brand shadow, pressed
+  darkens and compresses.
+- **Bottom sheet** for the city picker; transform-only rise.
+- **Bottom tab bar:** the original dark pill with the travelling disc,
+  restored at the user's request.
 
 ### Motion
 

@@ -91,7 +91,7 @@ export default function WizardHeader({
 
 const styles = StyleSheet.create({
   header: {
-    paddingHorizontal: theme.spacing.space200,
+    paddingHorizontal: theme.home.screenMargin,
     paddingTop: theme.spacing.space100,
   },
   topRow: {

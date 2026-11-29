@@ -1,9 +1,47 @@
-import { StyleSheet } from 'react-native';
+import type { ReactNode } from 'react';
+import { View as MockView } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
 import { describe, expect, it, jest } from '@jest/globals';
 import TabBar from '../TabBar';
 import type { TabBarProps } from '../TabBar';
 import { theme } from '../../theme';
+
+// Reanimated and react-native-svg are native animation libraries:
+// under Jest they are replaced with plain stand-ins. The stand-ins
+// run the style functions once with shared values as plain objects,
+// which is enough to test the bar's structure and tab presses; the
+// real animation is judged on a phone, not here.
+jest.mock('react-native-reanimated', () => {
+  return {
+    __esModule: true,
+    default: {
+      View: MockView,
+      createAnimatedComponent: (Component: unknown) => Component,
+    },
+    useSharedValue: (initial: number) => ({ value: initial }),
+    useDerivedValue: (fn: () => unknown) => ({ value: fn() }),
+    useAnimatedStyle: (fn: () => object) => fn(),
+    useAnimatedProps: (fn: () => object) => fn(),
+    useReducedMotion: () => false,
+    withSpring: (value: number) => value,
+    withTiming: (value: number) => value,
+  };
+});
+
+jest.mock('react-native-svg', () => {
+  const Passthrough = ({ children }: { children?: ReactNode }) => (
+    <>{children}</>
+  );
+  return {
+    __esModule: true,
+    default: Passthrough,
+    Svg: Passthrough,
+    Path: () => null,
+    Defs: Passthrough,
+    Filter: Passthrough,
+    FeDropShadow: () => null,
+  };
+});
 
 const ROUTES = [
   { key: 'home-key', name: 'home' },
@@ -76,45 +114,23 @@ describe('TabBar', () => {
     expect(navigateToTab).not.toHaveBeenCalled();
   });
 
-  // The travelling disc is gone: it was the heaviest black object in
-  // the app. The active tab is now marked by a tinted pill behind the
-  // icon and label, and these tests pin that instead.
-  it('marks the active tab with a brand-tinted pill', async () => {
-    const { getByTestId } = await renderBar(2);
-    const findPill = (node: unknown): { props: { style?: unknown } } | null => {
-      if (node === null || typeof node !== 'object') {
-        return null;
-      }
-      const element = node as {
-        props?: { style?: unknown };
-        children?: unknown[];
-      };
-      const style = StyleSheet.flatten(
-        (element.props?.style ?? []) as never,
-      ) as { backgroundColor?: string } | undefined;
-      if (style?.backgroundColor === theme.colors.brandSoft) {
-        return { props: (element.props ?? {}) };
-      }
-      for (const child of element.children ?? []) {
-        const found = findPill(child);
-        if (found !== null) {
-          return found;
-        }
-      }
-      return null;
-    };
-    const activePill = findPill(getByTestId('tab-alerts'));
-    expect(activePill).not.toBeNull();
-    // No disc is rendered anywhere in the bar any more.
-    expect(() => getByTestId('tab-disc')).toThrow();
+  it('shows the disc once the bar has measured its width', async () => {
+    const { getByTestId, queryByTestId } = await renderBar(0);
+    expect(queryByTestId('tab-disc')).toBeNull();
+    await fireEvent(getByTestId('tab-bar-pill'), 'layout', {
+      nativeEvent: { layout: { width: 360, height: 72, x: 0, y: 0 } },
+    });
+    expect(getByTestId('tab-disc')).toBeTruthy();
   });
 
-  it('keeps the bar light: white surface, soft shadow, never black', async () => {
-    const { getByTestId } = await renderBar(0);
-    const pill = StyleSheet.flatten(
-      getByTestId('tab-bar-pill').props.style as never,
-    ) as { backgroundColor?: string; borderRadius?: number };
-    expect(pill.backgroundColor).toBe(theme.colors.surface);
-    expect(pill.borderRadius).toBe(theme.radius.full);
+  it('uses a critically damped disc spring, so the disc settles without vibrating', () => {
+    // Damping ratio = damping / (2 * sqrt(stiffness * mass)), mass 1
+    // (the Reanimated default). At 0.9 or above the disc cannot
+    // oscillate back and forth past its target; at 1.1 or below it
+    // still settles quickly instead of creeping to a stop.
+    const { damping, stiffness } = theme.tabs.discSpring;
+    const ratio = damping / (2 * Math.sqrt(stiffness));
+    expect(ratio).toBeGreaterThanOrEqual(0.9);
+    expect(ratio).toBeLessThanOrEqual(1.1);
   });
 });

@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
     gap: theme.spacing.space100,
     minHeight: 48,
     borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.brandSoft,
+    backgroundColor: theme.colors.muted,
   },
   suggestButtonPressed: {
     transform: [{ scale: theme.motion.pressScale }],

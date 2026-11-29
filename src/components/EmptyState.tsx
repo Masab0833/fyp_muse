@@ -33,7 +33,7 @@ export default function EmptyState({
   return (
     <View testID={testID} style={styles.container}>
       <View style={styles.disc} accessibilityElementsHidden>
-        <Ionicons name={icon} size={28} color={theme.colors.brand} />
+        <Ionicons name={icon} size={28} color={theme.colors.textInverse} />
       </View>
       <Text style={styles.heading}>{heading}</Text>
       <Text style={styles.body}>{body}</Text>
@@ -54,13 +54,13 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     paddingTop: theme.spacing.space500,
-    paddingHorizontal: theme.spacing.space200,
+    paddingHorizontal: theme.home.screenMargin,
   },
   disc: {
     width: 64,
     height: 64,
     borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.brandSoft,
+    backgroundColor: theme.colors.brand,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: theme.spacing.space300,

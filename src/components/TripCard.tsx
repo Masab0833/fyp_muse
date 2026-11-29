@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
   card: {
     backgroundColor: theme.colors.surface,
     borderRadius: theme.radius.surface,
-    padding: theme.spacing.space100,
+    padding: theme.spacing.space150,
     marginBottom: theme.spacing.space150,
     flexDirection: 'row',
     alignItems: 'center',

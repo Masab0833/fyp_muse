@@ -10,6 +10,9 @@ export default function Home() {
     <HomeScreen
       onPlanTrip={() => router.push('/trip-setup')}
       onOpenSettings={() => router.push('/settings')}
+      onOpenMyTrips={() => router.push('/my-trips')}
+      onOpenAlerts={() => router.push('/alerts')}
+      onOpenPlaces={() => router.push('/trip-setup')}
     />
   );
 }

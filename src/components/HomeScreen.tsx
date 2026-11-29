@@ -17,23 +17,22 @@ import { todayLine } from '../utils/date';
 import { firstNameOf, initialsOf } from '../utils/user';
 import EmptyState from './EmptyState';
 import NextTripCard from './NextTripCard';
-import PrimaryButton from './PrimaryButton';
+import QuickActions from './QuickActions';
 import SectionHeading from './SectionHeading';
 import TripCard from './TripCard';
 
 // The Home screen: the first thing a user sees after logging in.
-// A small date line, a display greeting, then the one action the
-// screen exists for: Plan a trip, full width and blue, at the top
-// where it cannot be missed. Below it the next trip as a dark
-// conditions card, then the other trips as cards. The greeting is
-// the only display-size text, so the eye lands on it first and the
-// plan button second, which is the order the user asked for.
 //
-// The plan button is a real button, not the trip card in disguise:
-// the card used to double as the plan control, which left "Plan a
-// trip" with no visible control of its own once a trip existed.
-// Each trip card rises in with a short stagger; with reduced motion
-// on, every card is simply there.
+// The layout follows the grammar of the reference travel apps the
+// user pointed at: greeting and avatar, a row of circular shortcut
+// buttons, then the next trip as a large photo card, then the other
+// trips. Big type leads, everything else is small, and the space
+// between blocks does the separating rather than borders or heavy
+// shadows.
+//
+// The plan action is both the solid first quick action and the
+// shortcut button on the empty state, so it is always visible in the
+// first screenful and never competes with a card for the tap.
 //
 // The trips come from the sample list until trip setup stores real
 // ones; pass trips in to show a different list, and pass an empty
@@ -42,22 +41,27 @@ type HomeScreenProps = {
   trips?: SavedTrip[];
   onPlanTrip: () => void;
   onOpenSettings: () => void;
+  onOpenMyTrips: () => void;
+  onOpenAlerts: () => void;
+  onOpenPlaces: () => void;
 };
 
 export default function HomeScreen({
   trips = SAMPLE_TRIPS,
   onPlanTrip,
   onOpenSettings,
+  onOpenMyTrips,
+  onOpenAlerts,
+  onOpenPlaces,
 }: HomeScreenProps) {
   const { accounts, currentUser } = useAuth();
   const reduceMotion = useReducedMotion();
   const fade = useSharedValue(0);
 
-  // The effect comes before the style worklet below: the lint
-  // rule treats a shared value as immutable once a hook callback
-  // has captured it, so the assignment must precede the capture.
-  // With reduced motion the duration is 0, so the screen appears at
-  // once instead of fading.
+  // The effect comes before the style worklet below: the lint rule
+  // treats a shared value as immutable once a hook callback has
+  // captured it, so the assignment must precede the capture. With
+  // reduced motion the duration is 0, so the screen appears at once.
   useEffect(() => {
     fade.value = withTiming(1, {
       duration: reduceMotion ? 0 : theme.motion.duration.xlong,
@@ -89,10 +93,6 @@ export default function HomeScreen({
 
   const greeting = `Hi ${firstNameOf(currentUser?.name ?? '')}`;
   const initials = initialsOf(currentUser?.name ?? '');
-  // The hero features the next trip and the list carries the rest,
-  // so no trip is shown twice on the same screen. With no trips at
-  // all, the hero is the call to plan one and the empty state does
-  // the explaining.
   const nextTrip = trips[0];
   const otherTrips = trips.slice(1);
 
@@ -125,7 +125,7 @@ export default function HomeScreen({
                     {initials === '' ? (
                       <Ionicons
                         name="person-outline"
-                        size={22}
+                        size={20}
                         color={theme.colors.brand}
                       />
                     ) : (
@@ -144,26 +144,57 @@ export default function HomeScreen({
                   >
                     <Ionicons
                       name="settings-outline"
-                      size={22}
+                      size={20}
                       color={theme.colors.text}
                     />
                   </Pressable>
                 </View>
               </View>
 
-              <View style={styles.planButtonWrap}>
-                <PrimaryButton
-                  testID="plan-trip-button"
-                  label="Plan a new trip"
-                  accessibilityLabel="Plan a new trip"
-                  onPress={onPlanTrip}
+              <View style={styles.quickActions}>
+                <QuickActions
+                  actions={[
+                    {
+                      key: 'plan',
+                      label: 'Plan a trip',
+                      icon: 'add',
+                      onPress: onPlanTrip,
+                      primary: true,
+                    },
+                    {
+                      key: 'places',
+                      label: 'Places',
+                      icon: 'location-outline',
+                      onPress: onOpenPlaces,
+                    },
+                    {
+                      key: 'trips',
+                      label: 'My trips',
+                      icon: 'map-outline',
+                      onPress: onOpenMyTrips,
+                    },
+                    {
+                      key: 'alerts',
+                      label: 'Alerts',
+                      icon: 'notifications-outline',
+                      onPress: onOpenAlerts,
+                    },
+                  ]}
                 />
               </View>
 
-              <NextTripCard trip={nextTrip} />
+              {nextTrip !== undefined ? (
+                <View style={styles.nextTripBlock}>
+                  <SectionHeading
+                    title="Next trip"
+                    action={{ label: 'Plan a new trip', onPress: onPlanTrip }}
+                  />
+                  <NextTripCard trip={nextTrip} />
+                </View>
+              ) : null}
 
               {otherTrips.length > 0 ? (
-                <SectionHeading title="More trips" />
+                <SectionHeading title="Your trips" />
               ) : null}
             </View>
           }
@@ -173,7 +204,10 @@ export default function HomeScreen({
                 testID="empty-trips"
                 icon="map-outline"
                 heading="No trips yet"
-                body="No saved trips yet. Tap Plan a new trip above, and your trip will appear on this screen."
+                body="Plan your first one and SafeSafar will check the roads before you go."
+                actionLabel="Plan a trip"
+                onPress={onPlanTrip}
+                actionTestID="empty-plan-trip-button"
               />
             ) : undefined
           }
@@ -185,8 +219,8 @@ export default function HomeScreen({
 
 // One list row, with its own entrance so rows rise in order rather
 // than all at once. Kept in this file because it is a list-row
-// concern, not a reusable card: TripCard itself knows nothing
-// about animation.
+// concern, not a reusable card: TripCard itself knows nothing about
+// animation.
 function TripRow({
   trip,
   index,
@@ -208,7 +242,7 @@ function TripRow({
 
   const style = useAnimatedStyle(() => ({
     opacity: progress.value,
-    transform: [{ translateY: (1 - progress.value) * 16 }],
+    transform: [{ translateY: (1 - progress.value) * 14 }],
   }));
 
   return (
@@ -230,16 +264,18 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: theme.spacing.space200,
+    padding: theme.home.screenMargin,
   },
+  // Reference margins: 20, not 16. The extra four points is most of
+  // what makes a layout look unhurried.
   listContent: {
-    paddingHorizontal: theme.spacing.space200,
+    paddingHorizontal: theme.home.screenMargin,
     paddingTop: theme.spacing.space150,
     paddingBottom: theme.tabs.contentBottomPadding,
   },
   header: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: theme.spacing.space300,
     gap: theme.spacing.space150,
@@ -256,23 +292,16 @@ const styles = StyleSheet.create({
   },
   date: {
     ...theme.typography.caption,
-    fontWeight: '600',
-    color: theme.colors.textSubtle,
+    fontWeight: '500',
+    color: theme.colors.textMuted,
     marginBottom: theme.spacing.space050,
-  },
-  // The one primary action on Home, full width, directly under the
-  // greeting. It sits above the next-trip card so it is always in
-  // the first screenful, whether or not the user has trips.
-  planButtonWrap: {
-    marginBottom: theme.spacing.space200,
   },
   heading: {
     ...theme.typography.display,
     color: theme.colors.text,
   },
-  // A soft brand-tinted disc with white initials would vanish on a
-  // light avatar, so the avatar is a light surface with brand text:
-  // quiet next to the greeting, which is the loudest thing here.
+  // A soft brand disc with brand initials: quiet next to the
+  // greeting, and readable at 42pt.
   avatar: {
     width: theme.home.avatarSize,
     height: theme.home.avatarSize,
@@ -282,9 +311,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarText: {
-    fontSize: theme.typography.body.fontSize,
+    fontSize: theme.typography.bodySmall.fontSize,
     fontWeight: '600',
-    lineHeight: theme.typography.body.lineHeight,
+    lineHeight: theme.typography.bodySmall.lineHeight,
     color: theme.colors.brand,
   },
   body: {
@@ -294,14 +323,20 @@ const styles = StyleSheet.create({
     marginTop: theme.spacing.space100,
   },
   settingsButton: {
-    width: 44,
-    height: 44,
+    width: 42,
+    height: 42,
+    borderRadius: theme.radius.full,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.surface,
+    backgroundColor: theme.colors.muted,
   },
   settingsButtonPressed: {
     transform: [{ scale: theme.motion.pressScale }],
+  },
+  quickActions: {
+    marginBottom: theme.spacing.space400,
+  },
+  nextTripBlock: {
+    marginBottom: theme.spacing.space300,
   },
 });

@@ -591,7 +591,7 @@ describe('trip setup wizard, step 4', () => {
       getByTestId('interest-chip-nature').props.accessibilityState,
     ).toEqual({ selected: true });
     expect(getByText('Nature')).toHaveStyle({
-      color: theme.colors.brand,
+      color: theme.colors.textInverse,
     });
     await fireEvent.press(getByTestId('interest-chip-nature'));
     expect(
