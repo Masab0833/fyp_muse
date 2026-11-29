@@ -213,6 +213,39 @@ export const theme = {
       elevation: 2,
     },
   },
+  // Trip setup wizard values, from the user's flow plan: one
+  // question per screen, a progress bar at the top, a back arrow,
+  // and a Next button at the bottom that stays grey until the
+  // question is answered. The disabled Next reuses the border-bold
+  // token as its fill: a mid-grey that reads as "not ready" on a
+  // white page, with white text. A disabled control is exempt from
+  // the AA contrast floor, and the grey plus the disabled state
+  // say it together. The dropdown list shows five cities at a
+  // time and scrolls for the rest.
+  wizard: {
+    progressTrackHeight: 4,
+    dropdownFieldHeight: 56,
+    dropdownOptionHeight: 48,
+    dropdownListMaxHeight: 240,
+    calendarDayHeight: 48,
+    // Step 4 interest chips: pill toggles, 48 tall like every other
+    // touch target, so a tap lands on the chip and not the gap.
+    interestChipMinHeight: 48,
+    // Step 3 destination cards: the photo is 112 tall in a
+    // 2-column grid, so a card is about 160 wide on a narrow
+    // phone and all 9 fit in a short scroll.
+    destinationPhotoHeight: 112,
+    // Step 5 budget slider: the track is 8 tall, the thumb a 28
+    // circle, and the whole slider row is 48 tall so the hit
+    // area is the minimum touch target. The traveller counter
+    // buttons are 48 square for the same reason.
+    budgetSliderTrackHeight: 8,
+    budgetSliderThumbSize: 28,
+    budgetSliderHitHeight: 48,
+    travelerCounterButtonSize: 48,
+    nextButtonHeight: 56,
+    nextDisabledBackground: '#7D818A',
+  },
 } as const;
 
 export type Theme = typeof theme;

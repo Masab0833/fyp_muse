@@ -1,0 +1,138 @@
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { theme } from '../theme';
+import type { Destination } from '../data/destinations';
+import type { DestinationId } from '../types/trip-setup';
+
+// One destination card on setup step 3: a photo on top, the name
+// and a "From PKR X a day" line under it. The cost line is the low
+// end of the mid-band day cost range in the dataset, so the user
+// can see why "Suggest for me" picked what it picked. Tapping
+// toggles the place: a selected card gets a 2px brand border and
+// a checkmark on the photo, plus the selected state for assistive
+// tech, so selection is never colour alone. The photo is
+// decorative: the name text carries the same information.
+
+// The photos already live in assets/images: the Hunza Valley photo
+// is the login background, the Saiful Muluk photo is the signup
+// background, and the other seven were sourced for this screen
+// from Wikimedia Commons (see the destination-*.md notes next to
+// them). Static requires must be literal, so the map holds them,
+// keyed by destination id.
+const DESTINATION_PHOTOS: Record<DestinationId, number> = {
+  hunza: require('../../assets/images/login-background.jpg'),
+  skardu: require('../../assets/images/destination-skardu.jpg'),
+  gilgit: require('../../assets/images/destination-gilgit.jpg'),
+  naran: require('../../assets/images/signup-background.jpg'),
+  swat: require('../../assets/images/destination-swat.jpg'),
+  murree: require('../../assets/images/destination-murree.jpg'),
+  chitral: require('../../assets/images/destination-chitral.jpg'),
+  dir: require('../../assets/images/destination-dir.jpg'),
+  neelum: require('../../assets/images/destination-neelum.jpg'),
+};
+
+type DestinationCardProps = {
+  destination: Destination;
+  selected: boolean;
+  onToggle: (id: DestinationId) => void;
+};
+
+export default function DestinationCard({
+  destination,
+  selected,
+  onToggle,
+}: DestinationCardProps) {
+  return (
+    <Pressable
+      testID={`destination-card-${destination.id}`}
+      accessibilityRole="button"
+      accessibilityLabel={destination.name}
+      accessibilityState={{ selected }}
+      onPress={() => onToggle(destination.id)}
+      style={({ pressed }) => [
+        styles.card,
+        selected ? styles.cardSelected : null,
+        pressed ? styles.cardPressed : null,
+      ]}
+    >
+      <View style={styles.photoWrap}>
+        <Image
+          testID={`destination-photo-${destination.id}`}
+          source={DESTINATION_PHOTOS[destination.id]}
+          resizeMode="cover"
+          style={styles.photo}
+          importantForAccessibility="no"
+          accessibilityElementsHidden
+        />
+        {selected ? (
+          <View
+            testID={`destination-check-${destination.id}`}
+            style={styles.check}
+          >
+            <Ionicons
+              name="checkmark-circle"
+              size={28}
+              color={theme.colors.brand}
+            />
+          </View>
+        ) : null}
+      </View>
+      <Text style={styles.name}>{destination.name}</Text>
+      <Text style={styles.cost}>
+        {`From PKR ${destination.dailyCostLowPkr.toLocaleString('en-US')} a day`}
+      </Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    flex: 1,
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    borderRadius: theme.radius.large,
+    overflow: 'hidden',
+  },
+  cardSelected: {
+    borderWidth: 2,
+    borderColor: theme.colors.borderSelected,
+  },
+  cardPressed: {
+    opacity: 0.92,
+  },
+  photoWrap: {
+    position: 'relative',
+  },
+  photo: {
+    width: '100%',
+    height: theme.wizard.destinationPhotoHeight,
+  },
+  check: {
+    position: 'absolute',
+    top: theme.spacing.space100,
+    right: theme.spacing.space100,
+    width: 28,
+    height: 28,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  name: {
+    ...theme.typography.heading,
+    color: theme.colors.text,
+    paddingHorizontal: theme.spacing.space150,
+    paddingTop: theme.spacing.space150,
+  },
+  cost: {
+    // Caption size, not secondary: the line is long ("From PKR
+    // 12,750 a day") and the card is only about 160 wide on a
+    // narrow phone, so 15pt would wrap and make cards uneven.
+    ...theme.typography.caption,
+    color: theme.colors.textSubtle,
+    paddingHorizontal: theme.spacing.space150,
+    paddingBottom: theme.spacing.space150,
+    marginTop: theme.spacing.space050,
+  },
+});
