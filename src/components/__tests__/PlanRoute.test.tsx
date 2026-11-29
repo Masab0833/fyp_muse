@@ -47,13 +47,15 @@ describe('plan placeholder', () => {
       .mocked(useLocalSearchParams)
       .mockReturnValue({ answers: tripSetupAnswersToParam(ANSWERS) });
     const { getByTestId, getByText } = await render(<PlanRoute />);
-    expect(getByText('Your trip')).toBeTruthy();
-    expect(getByText('The real plan screen is next.')).toBeTruthy();
+    // The hero names the trip by its places and says where you
+    // start; the length moves to the cost strip as its own metric.
+    expect(getByTestId('plan-heading')).toHaveTextContent('Hunza and Skardu');
     expect(getByTestId('plan-summary-city')).toHaveTextContent(
       'From Islamabad',
     );
+    expect(getByText('5')).toBeTruthy();
     expect(getByTestId('plan-summary-dates')).toHaveTextContent(
-      '12 Dec 2026 – 16 Dec 2026 · 5 days',
+      '12 Dec 2026 – 16 Dec 2026',
     );
     expect(getByTestId('plan-summary-places')).toHaveTextContent(
       'Hunza, Skardu',
@@ -61,9 +63,12 @@ describe('plan placeholder', () => {
     expect(getByTestId('plan-summary-interests')).toHaveTextContent(
       'Nature, Food',
     );
+    // The total and the per-day figure are one block, each with
+    // its own line, so neither truncates on a narrow phone.
     expect(getByTestId('plan-summary-budget')).toHaveTextContent(
-      'PKR 60,000 total · About PKR 12,000 per day',
+      'PKR 60,000',
     );
+    expect(getByText('About PKR 12,000 per day')).toBeTruthy();
     expect(getByTestId('plan-summary-travelers')).toHaveTextContent(
       '2 travelers',
     );

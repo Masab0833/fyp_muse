@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { theme } from '../src/theme';
@@ -10,15 +10,21 @@ import {
   parseTripSetupAnswers,
   repairPriorityLabel,
 } from '../src/utils/trip-setup';
+import EmptyState from '../src/components/EmptyState';
+import PlanSummaryRow from '../src/components/PlanSummaryRow';
+import PrimaryButton from '../src/components/PrimaryButton';
 
-// Plan placeholder: the wizard lands here after the loading
-// screen, so the flow can be tried end to end. It shows a
-// summary built from the answers the wizard collected, and
-// says the real plan screen is next. It is a placeholder, not
-// the plan screen: no itinerary, no map, no advisories. The
-// answers arrive as one router param; a missing or corrupt
-// param shows a designed empty state instead of a crash, so
-// opening this route on its own is safe.
+// The plan summary: where the wizard lands after its loading
+// screen. It is a summary, not the itinerary screen: no day-by-day
+// plan, no map, no advisories. The answers arrive as one router
+// param; a missing or corrupt param shows a designed empty state
+// instead of a crash, so opening this route on its own is safe.
+//
+// Layout: the destination photo carries the trip's headline, a
+// cream cost strip under it states the total and the per-day
+// figure, then one details card holds the rest as labelled rows.
+// The cost is the largest number on the screen because it is the
+// answer users check first after a wizard.
 export default function Plan() {
   const params = useLocalSearchParams();
   const answers = parseTripSetupAnswers(params.answers);
@@ -26,26 +32,22 @@ export default function Plan() {
   if (answers === null) {
     return (
       <SafeAreaView style={styles.container}>
-        <Text style={styles.heading}>No trip planned yet</Text>
-        <Text style={styles.body}>
-          Plan a trip first, and your trip will show here.
-        </Text>
-        <Pressable
-          testID="plan-empty-plan-button"
-          accessibilityRole="button"
-          accessibilityLabel="Plan a trip"
+        <EmptyState
+          icon="map-outline"
+          heading="No trip planned yet"
+          body="Plan a trip first, and your trip will show here."
+          actionLabel="Plan a trip"
           onPress={() => router.replace('/trip-setup')}
-          style={styles.button}
-        >
-          <Text style={styles.buttonText}>Plan a trip</Text>
-        </Pressable>
+          actionTestID="plan-empty-plan-button"
+        />
       </SafeAreaView>
     );
   }
 
-  const placeNames = answers.places.map(
-    (id) => DESTINATIONS.find((destination) => destination.id === id)?.name ?? id,
-  );
+  const destinations = answers.places
+    .map((id) => DESTINATIONS.find((destination) => destination.id === id))
+    .filter((destination) => destination !== undefined);
+  const placeNames = destinations.map((destination) => destination.name);
   const interestNames = answers.interests.map(interestLabel);
   const perDay =
     answers.startDate !== null && answers.endDate !== null
@@ -57,53 +59,113 @@ export default function Plan() {
       : null;
 
   return (
-    <SafeAreaView style={styles.container}>
-      <Text testID="plan-heading" style={styles.heading}>
-        Your trip
-      </Text>
-      <Text style={styles.note}>The real plan screen is next.</Text>
-
-      {answers.city !== null ? (
-        <Text testID="plan-summary-city" style={styles.row}>
-          {`From ${answers.city}`}
-        </Text>
-      ) : null}
-      {answers.startDate !== null && answers.endDate !== null ? (
-        <Text testID="plan-summary-dates" style={styles.row}>
-          {`${formatDateRange(answers.startDate, answers.endDate)} · ${days} days`}
-        </Text>
-      ) : null}
-      {placeNames.length > 0 ? (
-        <Text testID="plan-summary-places" style={styles.row}>
-          {placeNames.join(', ')}
-        </Text>
-      ) : null}
-      {interestNames.length > 0 ? (
-        <Text testID="plan-summary-interests" style={styles.row}>
-          {interestNames.join(', ')}
-        </Text>
-      ) : null}
-      <Text testID="plan-summary-budget" style={styles.row}>
-        {`PKR ${formatPkr(answers.budgetPkr)} total${perDay !== null ? ` · About PKR ${formatPkr(perDay)} per day` : ''}`}
-      </Text>
-      <Text testID="plan-summary-travelers" style={styles.row}>
-        {answers.travelers === 1 ? '1 traveler' : `${answers.travelers} travelers`}
-      </Text>
-      {answers.priority !== null ? (
-        <Text testID="plan-summary-priority" style={styles.row}>
-          {repairPriorityLabel(answers.priority)}
-        </Text>
-      ) : null}
-
-      <Pressable
-        testID="plan-home-button"
-        accessibilityRole="button"
-        accessibilityLabel="Back to Home"
-        onPress={() => router.replace('/home')}
-        style={styles.button}
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
       >
-        <Text style={styles.buttonText}>Back to Home</Text>
-      </Pressable>
+        <View style={styles.hero}>
+          <Image
+            source={require('../assets/images/login-background.jpg')}
+            resizeMode="cover"
+            style={styles.heroPhoto}
+            importantForAccessibility="no"
+            accessibilityElementsHidden
+          />
+          <View style={styles.heroScrim} />
+          <View style={styles.heroText}>
+            <Text style={styles.heroKicker}>Your trip</Text>
+            <Text testID="plan-heading" style={styles.heroTitle}>
+              {placeNames.length > 0 ? placeNames.join(' and ') : 'Your trip'}
+            </Text>
+            {answers.city !== null ? (
+              <Text testID="plan-summary-city" style={styles.heroMeta}>
+                {`From ${answers.city}`}
+              </Text>
+            ) : null}
+          </View>
+        </View>
+
+        <View style={styles.costStrip}>
+          <View style={styles.costBlock}>
+            <Text style={styles.costLabel}>Total budget</Text>
+            <Text testID="plan-summary-budget" style={styles.costValue}>
+              {`PKR ${formatPkr(answers.budgetPkr)}`}
+            </Text>
+            {perDay !== null ? (
+              <Text style={styles.costSub}>
+                {`About PKR ${formatPkr(perDay)} per day`}
+              </Text>
+            ) : null}
+          </View>
+          {days !== null ? (
+            <View style={styles.daysBlock}>
+              <Text style={styles.daysValue}>{days}</Text>
+              <Text style={styles.costLabel}>
+                {days === 1 ? 'day' : 'days'}
+              </Text>
+            </View>
+          ) : null}
+        </View>
+
+        <View style={styles.card}>
+          {answers.startDate !== null && answers.endDate !== null ? (
+            <PlanSummaryRow
+              icon="calendar-outline"
+              label="Dates"
+              value={formatDateRange(answers.startDate, answers.endDate)}
+              valueTestID="plan-summary-dates"
+            />
+          ) : null}
+          {placeNames.length > 0 ? (
+            <PlanSummaryRow
+              icon="location-outline"
+              label="Places"
+              value={placeNames.join(', ')}
+              valueTestID="plan-summary-places"
+            />
+          ) : null}
+          {interestNames.length > 0 ? (
+            <PlanSummaryRow
+              icon="heart-outline"
+              label="Interests"
+              value={interestNames.join(', ')}
+              valueTestID="plan-summary-interests"
+            />
+          ) : null}
+          <PlanSummaryRow
+            icon="people-outline"
+            label="Group"
+            value={
+              answers.travelers === 1
+                ? '1 traveler'
+                : `${answers.travelers} travelers`
+            }
+            valueTestID="plan-summary-travelers"
+          />
+          {answers.priority !== null ? (
+            <PlanSummaryRow
+              icon="shield-checkmark-outline"
+              label="If roads close"
+              value={repairPriorityLabel(answers.priority)}
+              valueTestID="plan-summary-priority"
+              isLast
+            />
+          ) : null}
+        </View>
+
+        <Text style={styles.note}>
+          Your day-by-day plan comes next. We will check the roads before
+          each day.
+        </Text>
+
+        <PrimaryButton
+          testID="plan-home-button"
+          label="Back to Home"
+          accessibilityLabel="Back to Home"
+          onPress={() => router.replace('/home')}
+        />
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -111,40 +173,101 @@ export default function Plan() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.surface,
-    paddingHorizontal: theme.spacing.space200,
-    paddingBottom: theme.spacing.space200,
+    backgroundColor: theme.colors.paper,
   },
-  heading: {
-    ...theme.typography.screenTitle,
+  scroll: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingHorizontal: theme.spacing.space200,
+    paddingTop: theme.spacing.space100,
+    paddingBottom: theme.spacing.space400,
+  },
+  hero: {
+    height: 220,
+    borderRadius: theme.radius.surface,
+    overflow: 'hidden',
+    backgroundColor: theme.colors.ink950,
+    justifyContent: 'flex-end',
+  },
+  heroPhoto: {
+    ...StyleSheet.absoluteFill,
+  },
+  heroScrim: {
+    ...StyleSheet.absoluteFill,
+    backgroundColor: theme.colors.ink950,
+    opacity: theme.home.heroScrimOpacity,
+  },
+  heroText: {
+    padding: theme.spacing.space300,
+  },
+  heroKicker: {
+    ...theme.typography.caption,
+    fontWeight: '600',
+    color: theme.colors.onInkSubtle,
+    marginBottom: theme.spacing.space050,
+  },
+  heroTitle: {
+    ...theme.typography.sectionTitle,
+    color: theme.colors.onInk,
+  },
+  heroMeta: {
+    ...theme.typography.secondary,
+    color: theme.colors.onInkSubtle,
+    marginTop: theme.spacing.space050,
+  },
+  // The cost strip: cream, inset in the paper page, sitting between
+  // the photo and the details card as the answer to "what will this
+  // cost me".
+  costStrip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.space200,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.surface,
+    padding: theme.spacing.space300,
+    marginTop: theme.spacing.space200,
+  },
+  costBlock: {
+    flex: 1,
+  },
+  costLabel: {
+    ...theme.typography.caption,
+    fontWeight: '600',
+    color: theme.colors.textSubtle,
+    marginBottom: theme.spacing.space050,
+  },
+  costValue: {
+    ...theme.typography.metricLarge,
     color: theme.colors.text,
-    marginBottom: theme.spacing.space150,
+  },
+  costSub: {
+    ...theme.typography.bodySmall,
+    color: theme.colors.textSubtle,
+    marginTop: theme.spacing.space050,
+  },
+  daysBlock: {
+    alignItems: 'center',
+    paddingLeft: theme.spacing.space200,
+    borderLeftWidth: 1,
+    borderLeftColor: theme.colors.hairline,
+    minWidth: 88,
+  },
+  daysValue: {
+    ...theme.typography.metricLarge,
+    color: theme.colors.text,
+  },
+  card: {
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.surface,
+    paddingHorizontal: theme.spacing.space200,
+    paddingVertical: theme.spacing.space050,
+    marginTop: theme.spacing.space200,
   },
   note: {
-    ...theme.typography.secondary,
+    ...theme.typography.bodySmall,
     color: theme.colors.textSubtle,
-    marginBottom: theme.spacing.space400,
-  },
-  body: {
-    ...theme.typography.body,
-    color: theme.colors.text,
-    marginBottom: theme.spacing.space400,
-  },
-  row: {
-    ...theme.typography.body,
-    color: theme.colors.text,
-    marginBottom: theme.spacing.space150,
-  },
-  button: {
-    minHeight: 56,
-    marginTop: theme.spacing.space400,
-    backgroundColor: theme.colors.backgroundBrandBold,
-    borderRadius: theme.radius.medium,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  buttonText: {
-    ...theme.typography.buttonLabel,
-    color: theme.colors.textInverse,
+    marginTop: theme.spacing.space300,
+    marginBottom: theme.spacing.space200,
   },
 });

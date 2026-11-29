@@ -31,7 +31,7 @@ function DiscIcon({ icon, slotX, discX }: DiscIconProps) {
       <Ionicons
         name={icon}
         size={theme.tabs.iconActiveSize}
-        color={theme.tabs.iconActive}
+        color={theme.colors.onInk}
       />
     </Animated.View>
   );
@@ -100,10 +100,10 @@ const styles = StyleSheet.create({
     height: theme.tabs.discSize,
     borderRadius: theme.tabs.discSize / 2,
     backgroundColor: theme.colors.brand,
-    shadowColor: '#000000',
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 4 },
+    shadowColor: theme.elevation.overlay.color,
+    shadowOpacity: theme.elevation.overlay.opacity,
+    shadowRadius: theme.elevation.overlay.radius,
+    shadowOffset: { width: 0, height: theme.elevation.overlay.offsetY },
   },
   discIcons: {
     flex: 1,

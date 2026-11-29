@@ -97,7 +97,7 @@ export default function TabBarBackground({
       <AnimatedPath
         d={barPath.value}
         animatedProps={animatedPathProps}
-        fill={theme.tabs.barBackground}
+        fill={theme.colors.ink950}
         filter="url(#barShadow)"
       />
     </Svg>

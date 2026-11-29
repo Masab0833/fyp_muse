@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
   },
   track: {
     height: theme.wizard.budgetSliderTrackHeight,
-    backgroundColor: theme.colors.border,
+    backgroundColor: theme.colors.surfaceSunken,
     borderRadius: theme.radius.full,
     overflow: 'hidden',
   },

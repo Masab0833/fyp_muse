@@ -32,7 +32,7 @@ export default function TabBarSlotIcon({
       <Ionicons
         name={icon}
         size={theme.tabs.iconSize}
-        color={theme.tabs.iconInactive}
+        color={theme.colors.onInkMuted}
       />
     </Animated.View>
   );

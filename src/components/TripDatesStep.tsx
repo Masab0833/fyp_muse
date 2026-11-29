@@ -1,14 +1,14 @@
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { theme } from '../theme';
 import { tripDays } from '../utils/date';
 import DateRangeCalendar from './DateRangeCalendar';
 
-// Setup step 2: "When are you going?" A calendar for picking a
-// start and end date, and the trip length under it once both are
-// picked. The length counts inclusively: 12-16 Dec is 5 days,
-// the same as the sample trips (12-18 Dec is 7 days). The screen
-// scrolls so a six-week month never clips on a short phone; the
-// wizard's Next button stays pinned below it.
+// Setup step 2: a calendar for picking a start and end date, and
+// the trip length under it once both are picked. The length counts
+// inclusively: 12-16 Dec is 5 days, the same as the sample trips
+// (12-18 Dec is 7 days). The question lives in the wizard's ink
+// band; the wizard's own scroll view handles a six-week month, so
+// this step no longer nests a second scroll view.
 type TripDatesStepProps = {
   startDate: string | null;
   endDate: string | null;
@@ -21,10 +21,7 @@ export default function TripDatesStep({
   onDatesChange,
 }: TripDatesStepProps) {
   return (
-    <ScrollView style={styles.scroll}>
-      <Text testID="step-heading" style={styles.heading}>
-        When are you going?
-      </Text>
+    <View>
       <DateRangeCalendar
         startDate={startDate}
         endDate={endDate}
@@ -35,19 +32,11 @@ export default function TripDatesStep({
           {`${tripDays(startDate, endDate)} days`}
         </Text>
       ) : null}
-    </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  scroll: {
-    flex: 1,
-  },
-  heading: {
-    ...theme.typography.screenTitle,
-    color: theme.colors.text,
-    marginBottom: theme.spacing.space400,
-  },
   tripLength: {
     ...theme.typography.metric,
     color: theme.colors.text,

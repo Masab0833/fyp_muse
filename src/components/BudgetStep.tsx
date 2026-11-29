@@ -33,19 +33,18 @@ export default function BudgetStep({
 
   return (
     <View>
-      <Text testID="step-heading" style={styles.heading}>
-        Budget and group
-      </Text>
-      <Text style={styles.label}>Total budget</Text>
-      <Text testID="budget-total" style={styles.total}>
-        {`PKR ${formatPkr(budgetPkr)}`}
-      </Text>
-      <BudgetSlider value={budgetPkr} onValueChange={onBudgetChange} />
-      {perDay !== null ? (
-        <Text testID="budget-per-day" style={styles.perDay}>
-          {`About PKR ${formatPkr(perDay)} per day`}
+      <View style={styles.totalBlock}>
+        <Text style={styles.totalLabel}>Total budget</Text>
+        <Text testID="budget-total" style={styles.total}>
+          {`PKR ${formatPkr(budgetPkr)}`}
         </Text>
-      ) : null}
+        {perDay !== null ? (
+          <Text testID="budget-per-day" style={styles.perDay}>
+            {`About PKR ${formatPkr(perDay)} per day`}
+          </Text>
+        ) : null}
+      </View>
+      <BudgetSlider value={budgetPkr} onValueChange={onBudgetChange} />
       <Text style={styles.label}>Travelers</Text>
       <TravelersCounter
         travelers={travelers}
@@ -56,25 +55,37 @@ export default function BudgetStep({
 }
 
 const styles = StyleSheet.create({
-  heading: {
-    ...theme.typography.screenTitle,
-    color: theme.colors.text,
-    marginBottom: theme.spacing.space400,
+  // The total sits on ink, with the per-day line inside the same
+  // block: the number a user came to set is the largest thing on
+  // the step, and the slider below it reads as its control.
+  totalBlock: {
+    backgroundColor: theme.colors.ink900,
+    borderRadius: theme.radius.surface,
+    padding: theme.spacing.space300,
+    marginBottom: theme.spacing.space300,
   },
-  label: {
+  totalLabel: {
     ...theme.typography.caption,
-    color: theme.colors.textSubtle,
-    marginBottom: theme.spacing.space150,
-  },
-  total: {
-    ...theme.typography.metric,
-    color: theme.colors.text,
+    fontWeight: '600',
+    color: theme.colors.onInkSubtle,
     marginBottom: theme.spacing.space100,
   },
+  total: {
+    ...theme.typography.metricInk,
+    color: theme.colors.onInk,
+  },
   perDay: {
-    ...theme.typography.secondary,
-    color: theme.colors.text,
-    marginTop: theme.spacing.space150,
-    marginBottom: theme.spacing.space400,
+    ...theme.typography.bodySmall,
+    color: theme.colors.onInkSubtle,
+    marginTop: theme.spacing.space100,
+  },
+  // A visible label above the control, per the TextField recipe:
+  // a control is never labelled by its placeholder alone.
+  label: {
+    ...theme.typography.caption,
+    fontWeight: '600',
+    color: theme.colors.textSubtle,
+    marginTop: theme.spacing.space300,
+    marginBottom: theme.spacing.space150,
   },
 });

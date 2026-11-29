@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../theme';
@@ -14,29 +14,50 @@ import PlacesStep from './PlacesStep';
 import InterestsStep from './InterestsStep';
 import BudgetStep from './BudgetStep';
 import RepairPriorityStep from './RepairPriorityStep';
+import PrimaryButton from './PrimaryButton';
 import TripSetupLoading from './TripSetupLoading';
+import WizardBand from './WizardBand';
 
 // The trip setup wizard shell: one question per screen, the same
-// layout every time. A back arrow and "Step X of 6" at the top,
-// a progress bar under it, the question in the middle, and a Next
-// button at the bottom that stays grey until the question is
-// answered. All answers live in one object held here, so the plan
-// screen can read city, dates, places, interests, budget,
-// travellers and priority together. All six steps are built.
-// The button on the last step says "See my plan" instead of
-// "Next", because it opens the loading screen rather than
-// another question. After the loading screen the wizard hands
-// the answers to onComplete, and the route takes the user to
-// the plan. Back on step 1 leaves the flow through onExit; back
-// on a later step goes to the previous step, and back during
-// loading returns to step 6. The answers already picked stay in
-// the object, so going forward again shows them.
+// layout every time. An ink band at the top carries the back arrow,
+// the step number and the question, so every step opens with the
+// same strong header instead of a plain white page. Under the band,
+// the step's own control sits on paper. A Next button at the bottom
+// (the brand-blue primary in the wizard, because this is the one
+// screen with a single forward path) stays muted until the question
+// is answered.
+//
+// All answers live in one object held here, so the plan screen can
+// read city, dates, places, interests, budget, travellers and
+// priority together. The button on the last step says "See my plan"
+// instead of "Next", because it opens the loading screen rather than
+// another question. Back on step 1 leaves the flow through onExit;
+// back on a later step goes to the previous step, and back during
+// loading returns to step 6. The answers already picked stay in the
+// object, so going forward again shows them.
+//
+// The step content is a ScrollView, not a View: every step must
+// still reach its Next button at 200% text scaling, which DESIGN.md
+// requires. Screen margin is inside the scroll content, so the
+// scrollbar sits at the screen edge like a platform scrollbar.
 type TripSetupWizardProps = {
   onExit: () => void;
   onComplete: (answers: TripSetupAnswers) => void;
 };
 
-export default function TripSetupWizard({ onExit, onComplete }: TripSetupWizardProps) {
+const STEP_QUESTIONS: readonly string[] = [
+  'Where are you starting from?',
+  'When are you going?',
+  'Where do you want to go?',
+  'What do you enjoy?',
+  'Budget and group',
+  'What matters most?',
+];
+
+export default function TripSetupWizard({
+  onExit,
+  onComplete,
+}: TripSetupWizardProps) {
   const [step, setStep] = useState(1);
   const [phase, setPhase] = useState<'questions' | 'loading'>('questions');
   const [answers, setAnswers] = useState<TripSetupAnswers>(
@@ -48,9 +69,7 @@ export default function TripSetupWizard({ onExit, onComplete }: TripSetupWizardP
   // step 4 once at least one interest is picked, step 6 once a
   // priority card is picked. Step 5 is different: the budget
   // starts at PKR 60,000 and travellers at 1, so it always has
-  // an answer and Next is enabled on it from the start. If the
-  // user wants grey-until-moved on step 5 instead, this is the
-  // line to change.
+  // an answer and Next is enabled on it from the start.
   const canProceed =
     step === 1
       ? answers.city !== null
@@ -96,105 +115,106 @@ export default function TripSetupWizard({ onExit, onComplete }: TripSetupWizardP
     onComplete(answers);
   }, [answers, onComplete]);
 
-  return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <Pressable
-          testID="wizard-back-button"
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-          onPress={handleBack}
-          style={styles.backButton}
-        >
-          <Ionicons
-            name="arrow-back"
-            size={24}
-            color={theme.colors.text}
-          />
-        </Pressable>
-        <Text testID="wizard-step-label" style={styles.stepLabel}>
-          Step {step} of {TOTAL_SETUP_STEPS}
-        </Text>
-      </View>
-
-      <View testID="wizard-progress-track" style={styles.progressTrack}>
-        <View
-          testID="wizard-progress-fill"
-          style={[styles.progressFill, { flex: step }]}
-        />
-        <View style={{ flex: TOTAL_SETUP_STEPS - step }} />
-      </View>
-
-      <View style={styles.content}>
-        {phase === 'loading' ? (
+  if (phase === 'loading') {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.loadingHeader}>
+          <Pressable
+            testID="wizard-back-button"
+            accessibilityRole="button"
+            accessibilityLabel="Back"
+            onPress={handleBack}
+            style={styles.backButton}
+          >
+            <Ionicons name="arrow-back" size={24} color={theme.colors.text} />
+          </Pressable>
+        </View>
+        <View style={styles.loadingBody}>
           <TripSetupLoading onDone={handleLoadingDone} />
-        ) : step === 1 ? (
-          <StartCityStep
-            city={answers.city}
-            onCityChange={(city) =>
-              setAnswers((current) => ({ ...current, city }))
-            }
-          />
-        ) : step === 2 ? (
-          <TripDatesStep
-            startDate={answers.startDate}
-            endDate={answers.endDate}
-            onDatesChange={(startDate, endDate) =>
-              setAnswers((current) => ({ ...current, startDate, endDate }))
-            }
-          />
-        ) : step === 3 ? (
-          <PlacesStep
-            places={answers.places}
-            onPlacesChange={(places) =>
-              setAnswers((current) => ({ ...current, places }))
-            }
-          />
-        ) : step === 4 ? (
-          <InterestsStep
-            interests={answers.interests}
-            onInterestsChange={(interests) =>
-              setAnswers((current) => ({ ...current, interests }))
-            }
-          />
-        ) : step === 5 ? (
-          <BudgetStep
-            budgetPkr={answers.budgetPkr}
-            travelers={answers.travelers}
-            startDate={answers.startDate}
-            endDate={answers.endDate}
-            onBudgetChange={(budgetPkr) =>
-              setAnswers((current) => ({ ...current, budgetPkr }))
-            }
-            onTravelersChange={(travelers) =>
-              setAnswers((current) => ({ ...current, travelers }))
-            }
-          />
-        ) : (
-          <RepairPriorityStep
-            priority={answers.priority}
-            onPriorityChange={(priority) =>
-              setAnswers((current) => ({ ...current, priority }))
-            }
-          />
-        )}
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  return (
+    <SafeAreaView style={styles.container} edges={['top']}>
+      <View style={styles.bandWrap}>
+        <WizardBand
+          step={step}
+          totalSteps={TOTAL_SETUP_STEPS}
+          question={STEP_QUESTIONS[step - 1]}
+          onBack={handleBack}
+        />
       </View>
 
-      {phase === 'questions' ? (
-        <Pressable
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator
+      >
+        <View style={styles.content}>
+          {step === 1 ? (
+            <StartCityStep
+              city={answers.city}
+              onCityChange={(city) =>
+                setAnswers((current) => ({ ...current, city }))
+              }
+            />
+          ) : step === 2 ? (
+            <TripDatesStep
+              startDate={answers.startDate}
+              endDate={answers.endDate}
+              onDatesChange={(startDate, endDate) =>
+                setAnswers((current) => ({ ...current, startDate, endDate }))
+              }
+            />
+          ) : step === 3 ? (
+            <PlacesStep
+              places={answers.places}
+              onPlacesChange={(places) =>
+                setAnswers((current) => ({ ...current, places }))
+              }
+            />
+          ) : step === 4 ? (
+            <InterestsStep
+              interests={answers.interests}
+              onInterestsChange={(interests) =>
+                setAnswers((current) => ({ ...current, interests }))
+              }
+            />
+          ) : step === 5 ? (
+            <BudgetStep
+              budgetPkr={answers.budgetPkr}
+              travelers={answers.travelers}
+              startDate={answers.startDate}
+              endDate={answers.endDate}
+              onBudgetChange={(budgetPkr) =>
+                setAnswers((current) => ({ ...current, budgetPkr }))
+              }
+              onTravelersChange={(travelers) =>
+                setAnswers((current) => ({ ...current, travelers }))
+              }
+            />
+          ) : (
+            <RepairPriorityStep
+              priority={answers.priority}
+              onPriorityChange={(priority) =>
+                setAnswers((current) => ({ ...current, priority }))
+              }
+            />
+          )}
+        </View>
+      </ScrollView>
+
+      <View style={styles.footer}>
+        <PrimaryButton
           testID="wizard-next-button"
-          accessibilityRole="button"
-          accessibilityLabel={step === 6 ? 'See my plan' : 'Next'}
+          label={step === 6 ? 'See my plan' : 'Next'}
           disabled={!canProceed}
-          accessibilityState={{ disabled: !canProceed }}
           onPress={handleNext}
-          style={canProceed ? styles.nextButton : styles.nextButtonDisabled}
-        >
-          <Text style={styles.nextButtonText}>
-            {step === 6 ? 'See my plan' : 'Next'}
-          </Text>
-        </Pressable>
-      ) : null}
+        />
+      </View>
     </SafeAreaView>
   );
 }
@@ -202,57 +222,42 @@ export default function TripSetupWizard({ onExit, onComplete }: TripSetupWizardP
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: theme.colors.surface,
+    backgroundColor: theme.colors.paper,
+  },
+  bandWrap: {
     paddingHorizontal: theme.spacing.space200,
-    paddingBottom: theme.spacing.space200,
+    paddingTop: theme.spacing.space100,
   },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.space100,
+  scroll: {
+    flex: 1,
   },
-  backButton: {
-    width: 48,
-    height: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  stepLabel: {
-    ...theme.typography.secondary,
-    color: theme.colors.textSubtle,
-  },
-  progressTrack: {
-    flexDirection: 'row',
-    height: theme.wizard.progressTrackHeight,
-    marginTop: theme.spacing.space100,
-    backgroundColor: theme.colors.border,
-    borderRadius: theme.radius.full,
-    overflow: 'hidden',
-  },
-  progressFill: {
-    backgroundColor: theme.colors.brand,
-    borderRadius: theme.radius.full,
+  scrollContent: {
+    flexGrow: 1,
+    paddingHorizontal: theme.spacing.space200,
+    paddingTop: theme.spacing.space300,
+    paddingBottom: theme.spacing.space300,
   },
   content: {
     flex: 1,
-    paddingTop: theme.spacing.space300,
   },
-  nextButton: {
-    minHeight: theme.wizard.nextButtonHeight,
-    backgroundColor: theme.colors.backgroundBrandBold,
-    borderRadius: theme.radius.medium,
+  footer: {
+    paddingHorizontal: theme.spacing.space200,
+    paddingTop: theme.spacing.space150,
+    paddingBottom: theme.spacing.space200,
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.hairline,
+    backgroundColor: theme.colors.paper,
+  },
+  loadingHeader: {
+    paddingHorizontal: theme.spacing.space200,
+  },
+  loadingBody: {
+    flex: 1,
+  },
+  backButton: {
+    width: 44,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  nextButtonDisabled: {
-    minHeight: theme.wizard.nextButtonHeight,
-    backgroundColor: theme.wizard.nextDisabledBackground,
-    borderRadius: theme.radius.medium,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  nextButtonText: {
-    ...theme.typography.buttonLabel,
-    color: theme.colors.textInverse,
   },
 });

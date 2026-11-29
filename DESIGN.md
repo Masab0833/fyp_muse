@@ -349,10 +349,83 @@ Motion clarifies what changed, why, and what to do next. Never decoration.
 | Real content in every mock and screenshot | Placeholder or invented copy |
 | 48x48 touch targets | 32px targets copied from the web system |
 
+## Ink deviations (the modernisation pass, user-approved)
+
+The base system above is Atlassian adapted. The Ink pass adds a layer on
+top of it, approved by the user in one review, and written down here so
+later screens do not re-litigate or quietly drift. Each deviation says
+what it changes and why. Where this section and the base file disagree,
+this section wins for the screens it names: Home, trip setup, the plan
+summary, the auth screens, and the tab bar.
+
+1. **Paper canvas, not white.** The page background is `paper`
+   (`#F4F1EA`), and cards are white. The base rule is "white page,
+   bordered cards"; on a phone where most content is photo cards, a warm
+   page separates chrome from content and white cards read as objects on
+   it. Tokens: `colours.paper`, `colours.surfaceSunken`.
+
+2. **Ink chrome.** The tab bar, the Home hero and the wizard band are
+   dark surfaces (`ink950` to `ink700`), with `onInk` text on them. The
+   base file allows no dark surfaces in the light theme. A photo-led app
+   needs a dark frame or the lightest screens wash out; ink also lets a
+   photo sit at full strength behind a headline without a heavy wash.
+   The contrast test in `src/theme/__tests__/contrast.test.ts` holds
+   every ink text pair at AA or better.
+
+3. **Two radii for surfaces, not five.** Every card, hero, sheet and
+   modal is `radius.surface` (24); every button, input, chip and dropdown
+   is `radius.control` (12). The base ramp (2 to 12 plus pill) produced
+   four coexisting families (8 cards, 16 to 20 Home, 28 auth, 36 bar),
+   which read as stitched rather than designed. Pills and avatars stay
+   `radius.full`, lozenges stay `radius.small`.
+
+4. **Display type above the old top of the ramp.** `typography.display`
+   (40/700, tracking -1) is the Home greeting and the tab placeholders.
+   `typography.question` (32/700, tracking -0.6) is the wizard question,
+   sized by measurement: 40pt wrapped the longest question onto three
+   lines at 320pt wide inside the band. Screen titles stay at 28.
+
+5. **Colour reserved for meaning.** Vivid colour is brand blue (actions,
+   links, selection) and the four semantic roles (safety status). Ink is
+   never used to mean a status; a status always carries an icon and a
+   word. This is the base rule stated more strictly, not relaxed.
+
+6. **Content cards are shadowed.** The base file keeps shadows for
+   movable cards. A content card that is a list item you can open (a
+   trip, the open city dropdown) takes `elevation.raised`; pick cards
+   inside the wizard stay bordered and flat, so "shadowed" means
+   "actionable object" and nothing else. At most one `elevation.overlay`
+   surface per screen: the Home hero.
+
+7. **Primary buttons stay brand blue.** The Ink pass considered ink
+   primary buttons and rejected them: blue is the brand action, and the
+   tests already pin it. Ink is surfaces, blue is action.
+
+8. **Motion adds two verbs.** A press scales the target to
+   `motion.pressScale` (0.97), and list rows and progress segments
+   stagger by `motion.stagger` (40ms). Both are transform and opacity
+   only, both are skipped with reduced motion on, and both settle without
+   overshoot: the base ban on bounce and elastic easing stands.
+
+### Copy changed by this pass
+
+Build-order copy is gone. `"This screen is next."`, `"The real plan
+screen is next."` and `"Picks the 3 cheapest places for now."` were three
+strings that told the user about our commit order. Their replacements say
+what the tab or screen does, or what happens next for the trip.
+
+### Where the Ink values live
+
+Every value above is a token in `src/theme.ts`. The contrast test proves
+the text pairs against WCAG 2.2 AA, so a later tweak to any ink or paper
+value fails `npm test` rather than shipping unreadable text.
+
 ## Open questions
 
-- **Dark mode:** tokens not decided yet. Do not invent dark colours per
-  screen; add a dark token set when the light screens are built.
+- **Dark mode:** tokens not decided yet. Ink chrome is not dark mode: it
+  is a dark surface inside a light theme, with light-theme text tokens on
+  it. A real dark theme still needs its own token set; do not derive one
+  from the ink values per screen.
 - **Display font for titles:** system font for now. A display font is a
   later decision, not a per-screen experiment.
 - **Urdu:** if Urdu ships, strings grow and layout must mirror
