@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../theme';
+import type { HotelBand } from '../data/hotels';
 import {
   EMPTY_TRIP_SETUP_ANSWERS,
   TOTAL_SETUP_STEPS,
@@ -16,6 +17,8 @@ import BudgetStep from './BudgetStep';
 import RepairPriorityStep from './RepairPriorityStep';
 import PrimaryButton from './PrimaryButton';
 import TripSetupLoading from './TripSetupLoading';
+import TripPlanOptions from './TripPlanOptions';
+import TravelWallpaper from './TravelWallpaper';
 import WizardHeader from './WizardHeader';
 
 // The trip setup wizard shell: one question per screen, the same
@@ -28,10 +31,9 @@ import WizardHeader from './WizardHeader';
 // read city, dates, places, interests, budget, travellers and
 // priority together. The button on the last step says "See my plan"
 // instead of "Next", because it opens the loading screen rather than
-// another question. Back on step 1 leaves the flow through onExit;
-// back on a later step goes to the previous step, and back during
-// loading returns to step 6. The answers already picked stay in the
-// object, so going forward again shows them.
+// another question. After loading, the user reviews three collapsed
+// options and explicitly approves one before it is saved. Back during
+// loading or options returns to step 6 with answers intact.
 //
 // The step content is a ScrollView, not a View: every step must
 // still reach its Next button at 200% text scaling, which DESIGN.md
@@ -39,7 +41,10 @@ import WizardHeader from './WizardHeader';
 // scrollbar sits at the screen edge like a platform scrollbar.
 type TripSetupWizardProps = {
   onExit: () => void;
-  onComplete: (answers: TripSetupAnswers) => void;
+  onComplete: (
+    answers: TripSetupAnswers,
+    hotelBand: HotelBand,
+  ) => Promise<void>;
 };
 
 const STEP_QUESTIONS: readonly string[] = [
@@ -56,7 +61,9 @@ export default function TripSetupWizard({
   onComplete,
 }: TripSetupWizardProps) {
   const [step, setStep] = useState(1);
-  const [phase, setPhase] = useState<'questions' | 'loading'>('questions');
+  const [phase, setPhase] = useState<'questions' | 'loading' | 'options'>(
+    'questions',
+  );
   const [answers, setAnswers] = useState<TripSetupAnswers>(
     EMPTY_TRIP_SETUP_ANSWERS,
   );
@@ -97,7 +104,7 @@ export default function TripSetupWizard({
   };
 
   const handleBack = () => {
-    if (phase === 'loading') {
+    if (phase === 'loading' || phase === 'options') {
       setPhase('questions');
     } else if (step === 1) {
       onExit();
@@ -106,15 +113,24 @@ export default function TripSetupWizard({
     }
   };
 
-  // The loading screen calls this when its messages finish. It
-  // is stable across renders, so the loading timers are set once.
   const handleLoadingDone = useCallback(() => {
-    onComplete(answers);
-  }, [answers, onComplete]);
+    setPhase('options');
+  }, []);
+
+  if (phase === 'options') {
+    return (
+      <TripPlanOptions
+        answers={answers}
+        onBack={handleBack}
+        onApprove={(hotelBand) => onComplete(answers, hotelBand)}
+      />
+    );
+  }
 
   if (phase === 'loading') {
     return (
       <SafeAreaView style={styles.container}>
+        <TravelWallpaper />
         <View style={styles.loadingHeader}>
           <Pressable
             testID="wizard-back-button"
@@ -135,13 +151,13 @@ export default function TripSetupWizard({
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
+      <TravelWallpaper />
       <WizardHeader
         step={step}
         totalSteps={TOTAL_SETUP_STEPS}
         question={STEP_QUESTIONS[step - 1]}
         onBack={handleBack}
       />
-
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.scrollContent}

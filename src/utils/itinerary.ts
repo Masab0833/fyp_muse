@@ -24,6 +24,7 @@ import { DAILY_COSTS } from '../data/daily-costs';
 import { DESTINATIONS } from '../data/destinations';
 import { findDistance } from '../data/distances';
 import { findPlanHotel } from '../data/hotels';
+import type { HotelBand } from '../data/hotels';
 import { MOCK_ADVISORIES } from '../data/mock-advisories';
 import type { TripSetupAnswers } from '../types/trip-setup';
 import type {
@@ -113,6 +114,7 @@ export const BUDGET_VERDICT_WORD: Record<BudgetVerdict, string> = {
 export function deriveItinerary(
   answers: TripSetupAnswers,
   todayIso: string,
+  hotelBand: HotelBand = 'mid',
 ): ItineraryPlan | null {
   if (answers.startDate === null || answers.endDate === null) {
     return null;
@@ -156,7 +158,7 @@ export function deriveItinerary(
     dayOffset += stopDays;
 
     const destination = DESTINATIONS.find((item) => item.id === destinationId);
-    const hotel = findPlanHotel(destinationId);
+    const hotel = findPlanHotel(destinationId, hotelBand);
     const dailyCost = DAILY_COSTS.find(
       (cost) => cost.locationId === destinationId,
     );
@@ -216,6 +218,7 @@ export function deriveItinerary(
       hotel: hotel ?? {
         locationId: destinationId,
         name: 'Hotel not listed',
+        band: hotelBand,
         priceLowPkr: 0,
         priceHighPkr: 0,
         season: '',

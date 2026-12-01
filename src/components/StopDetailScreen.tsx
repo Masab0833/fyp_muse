@@ -15,6 +15,7 @@ import { theme } from '../theme';
 import { formatDateRange, toIsoDate } from '../utils/date';
 import { formatPkr } from '../utils/budget';
 import { deriveItinerary } from '../utils/itinerary';
+import type { HotelBand } from '../data/hotels';
 import type { TripSetupAnswers } from '../types/trip-setup';
 import type { StopSafety } from '../types/itinerary';
 import EmptyState from './EmptyState';
@@ -52,19 +53,21 @@ const SAFETY_REASON: Record<
 
 type StopDetailScreenProps = {
   answers: TripSetupAnswers;
+  hotelBand?: HotelBand;
   stopIndex: number;
   onBack: () => void;
 };
 
 export default function StopDetailScreen({
   answers,
+  hotelBand = 'mid',
   stopIndex,
   onBack,
 }: StopDetailScreenProps) {
   const now = useMemo(() => new Date(), []);
   const plan = useMemo(
-    () => deriveItinerary(answers, toIsoDate(now)),
-    [answers, now],
+    () => deriveItinerary(answers, toIsoDate(now), hotelBand),
+    [answers, hotelBand, now],
   );
   const stop =
     plan !== null ? plan.stops.find((item) => item.index === stopIndex) : undefined;

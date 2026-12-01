@@ -3,6 +3,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../theme';
 import PrimaryButton from './PrimaryButton';
+import TravelWallpaper from './TravelWallpaper';
 
 // The shell for a tab whose feature is not built yet. It is not a
 // "coming soon" page: it says what the tab will do, gives one
@@ -27,6 +28,7 @@ export default function PlaceholderScreen({
 }: PlaceholderScreenProps) {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
+      <TravelWallpaper />
       <View style={styles.content}>
         <View style={styles.disc} accessibilityElementsHidden>
           <Ionicons name={icon} size={28} color={theme.colors.textInverse} />

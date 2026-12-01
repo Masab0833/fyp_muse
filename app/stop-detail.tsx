@@ -10,19 +10,23 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { StyleSheet } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { theme } from '../src/theme';
+import { isHotelBand } from '../src/data/hotels';
 import { parseTripSetupAnswers } from '../src/utils/trip-setup';
 import EmptyState from '../src/components/EmptyState';
 import StopDetailScreen from '../src/components/StopDetailScreen';
+import TravelWallpaper from '../src/components/TravelWallpaper';
 
 export default function StopDetail() {
   const params = useLocalSearchParams();
   const answers = parseTripSetupAnswers(params.answers);
   const stopIndex =
     typeof params.stop === 'string' ? Number(params.stop) : Number.NaN;
+  const hotelBand = isHotelBand(params.hotelBand) ? params.hotelBand : 'mid';
 
   if (answers === null) {
     return (
       <SafeAreaView style={styles.container}>
+        <TravelWallpaper />
         <EmptyState
           icon="map-outline"
           heading="No trip planned yet"
@@ -37,8 +41,10 @@ export default function StopDetail() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <TravelWallpaper />
       <StopDetailScreen
         answers={answers}
+        hotelBand={hotelBand}
         stopIndex={Number.isInteger(stopIndex) ? stopIndex : -1}
         onBack={() => router.back()}
       />

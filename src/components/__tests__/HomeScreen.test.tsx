@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { View as MockView } from 'react-native';
 import { fireEvent, render } from '@testing-library/react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   afterEach,
   beforeEach,
@@ -11,6 +12,7 @@ import {
 } from '@jest/globals';
 import { AuthProvider, useAuth } from '../../store/AuthContext';
 import { todayLine } from '../../utils/date';
+import { SAMPLE_TRIPS } from '../../data/sample-trips';
 import HomeScreen from '../HomeScreen';
 
 // Reanimated is a native animation library: under Jest it is
@@ -38,7 +40,8 @@ jest.mock('react-native-reanimated', () => {
 // be awaited, or the state update it triggers has not flushed yet
 // when the next line asserts.
 describe('HomeScreen', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    await AsyncStorage.clear();
     jest.useFakeTimers();
   });
 
@@ -61,6 +64,7 @@ describe('HomeScreen', () => {
     props: {
       userId?: string;
       trips?: Parameters<typeof HomeScreen>[0]['trips'];
+      onOpenTrip?: jest.Mock;
       onPlanTrip?: jest.Mock;
     } = {},
   ) => {
@@ -70,7 +74,11 @@ describe('HomeScreen', () => {
         {props.userId !== undefined ? (
           <SignIn userId={props.userId} />
         ) : null}
-        <HomeScreen trips={props.trips} onPlanTrip={onPlanTrip} />
+        <HomeScreen
+          trips={props.trips ?? SAMPLE_TRIPS}
+          onOpenTrip={props.onOpenTrip}
+          onPlanTrip={onPlanTrip}
+        />
       </AuthProvider>,
     );
     return { ...utils, onPlanTrip };
@@ -108,61 +116,65 @@ describe('HomeScreen', () => {
     expect(queryByTestId('quick-action-alerts')).toBeNull();
   });
 
-  it('shows a photo for the hero trip and for the remaining cards', async () => {
-    const { getByTestId } = await renderScreen({ userId: 'masab' });
-    // The photos are decorative and hidden from assistive tech,
-    // so these queries opt into hidden elements too.
+  it('shows the current trip photo without rendering other trips', async () => {
+    const { getByTestId, queryByTestId } = await renderScreen({
+      userId: 'masab',
+    });
     expect(
       getByTestId('trip-photo-sample-hunza-skardu', {
         includeHiddenElements: true,
       }),
     ).toBeTruthy();
     expect(
-      getByTestId('trip-photo-sample-swat-naran', {
+      queryByTestId('trip-photo-sample-swat-naran', {
         includeHiddenElements: true,
       }),
-    ).toBeTruthy();
+    ).toBeNull();
   });
 
-  it('features the next trip in the hero and lists the rest as cards', async () => {
+  it('shows one current trip and leaves the full list to My trips', async () => {
     const { getByText, getByTestId, queryByTestId } = await renderScreen({
       userId: 'masab',
     });
-    // The first trip is the hero, so its photo and safety lozenge
-    // carry the hero testIDs, and it is not repeated as a card.
+    expect(getByTestId('current-trip-heading')).toBeTruthy();
+    expect(getByTestId('current-trip-card')).toBeTruthy();
     expect(getByTestId('trip-safety-sample-hunza-skardu')).toBeTruthy();
-    expect(queryByTestId('trip-card-sample-hunza-skardu')).toBeNull();
     expect(getByText('Hunza to Skardu')).toBeTruthy();
     expect(getByText('12-18 Dec 2026 · 7 days')).toBeTruthy();
-    // Every other trip is a card, with its photo and lozenge.
-    expect(getByTestId('trip-card-sample-swat-naran')).toBeTruthy();
-    expect(getByTestId('trip-safety-sample-swat-naran')).toBeTruthy();
-    expect(getByText('Swat to Naran')).toBeTruthy();
-    expect(getByText('19-24 Dec 2026')).toBeTruthy();
-    // Safety is an icon plus a word, never colour alone.
     expect(getByText('Safe')).toBeTruthy();
-    expect(getByText('Watch')).toBeTruthy();
+    expect(queryByTestId('trip-card-sample-swat-naran')).toBeNull();
+    expect(getByTestId('current-trip-heading')).toHaveTextContent('Current trip');
+    expect(queryByTestId('your-trips-heading')).toBeNull();
+    expect(queryByTestId('trips-list')).toBeNull();
   });
 
-  // The plan action was the one control the user asked to keep, and
-  // it must be reachable whether or not there are trips: as the quiet
-  // link beside "Next trip" when there are, and as the empty state's
-  // button when there are not.
-  it('offers Plan a new trip beside the next trip heading', async () => {
+  it('opens the current saved trip when its card is pressed', async () => {
+    const onOpenTrip = jest.fn();
+    const { getByTestId } = await renderScreen({
+      userId: 'masab',
+      onOpenTrip,
+    });
+    await fireEvent.press(getByTestId('current-trip-card'));
+    expect(onOpenTrip).toHaveBeenCalledWith('sample-hunza-skardu');
+  });
+
+  it('shows the no-current-trip state instead of sample data when empty', async () => {
+    const { getByText } = await renderScreen({ trips: [] });
+    expect(getByText('No current trip yet')).toBeTruthy();
+  });
+
+  it('offers a prominent Plan a trip button', async () => {
     const { getByText, onPlanTrip } = await renderScreen({
       userId: 'masab',
     });
-    const link = getByText('Plan a new trip');
-    await fireEvent.press(link);
+    await fireEvent.press(getByText('Plan a trip'));
     expect(onPlanTrip).toHaveBeenCalledTimes(1);
   });
 
-  it('places the plan action above the next trip card', async () => {
+  it('places the plan feature before the current trip card', async () => {
     const { getByTestId, toJSON } = await renderScreen({ userId: 'masab' });
-    const nextTripCard = getByTestId('next-trip-card');
-    // Walk the rendered tree in order and confirm the plan link comes
-    // before the card: the action should be seen before the content
-    // it acts on, not hunted for underneath it.
+    const planButton = getByTestId('home-plan-trip-button');
+    const currentTripCard = getByTestId('current-trip-card');
     const order: string[] = [];
     const visit = (node: unknown): void => {
       if (node === null || typeof node !== 'object') {
@@ -172,42 +184,34 @@ describe('HomeScreen', () => {
         props?: { testID?: string; accessibilityLabel?: string };
         children?: unknown[];
       };
-      const { testID, accessibilityLabel } = element.props ?? {};
+      const { testID } = element.props ?? {};
       if (testID !== undefined) {
         order.push(testID);
-      } else if (accessibilityLabel !== undefined) {
-        order.push(accessibilityLabel);
       }
       for (const child of element.children ?? []) {
         visit(child);
       }
     };
     visit(toJSON());
-    expect(order.indexOf('Plan a new trip')).toBeGreaterThanOrEqual(0);
-    expect(order.indexOf('Plan a new trip')).toBeLessThan(
-      order.indexOf(nextTripCard.props.testID),
+    expect(order.indexOf(planButton.props.testID)).toBeGreaterThanOrEqual(0);
+    expect(order.indexOf(planButton.props.testID)).toBeLessThan(
+      order.indexOf(currentTripCard.props.testID),
     );
   });
 
-  it('shows the empty state when there are no trips', async () => {
+  it('keeps the plan action available when there is no current trip', async () => {
     const { getByTestId, getByText, queryByTestId, onPlanTrip } =
       await renderScreen({ userId: 'masab', trips: [] });
-    expect(getByTestId('empty-trips')).toBeTruthy();
-    expect(getByText('No trips yet')).toBeTruthy();
+    expect(getByTestId('current-trip-card')).toBeTruthy();
+    expect(getByText('No current trip yet')).toBeTruthy();
     expect(
       getByText(
-        'Plan your first one and SafeSafar will check the roads before you go.',
+        'Plan one and SafeSafar checks the roads before you go.',
       ),
     ).toBeTruthy();
     expect(queryByTestId('trip-card-sample-hunza-skardu')).toBeNull();
-    // With no next trip there is no section heading to link from, so
-    // the empty state carries the plan action itself.
-    await fireEvent.press(getByTestId('empty-plan-trip-button'));
+    await fireEvent.press(getByTestId('home-plan-trip-button'));
     expect(onPlanTrip).toHaveBeenCalledTimes(1);
   });
 
-  it('does not render the empty state when trips exist', async () => {
-    const { queryByTestId } = await renderScreen({ userId: 'masab' });
-    expect(queryByTestId('empty-trips')).toBeNull();
-  });
 });

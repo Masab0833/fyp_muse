@@ -7,6 +7,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { theme } from '../theme';
+import TravelWallpaper from './TravelWallpaper';
 
 // The logo mark, shown on its own. No text, no tagline: the mark is the
 // brand, and the splash lasts about a second.
@@ -118,6 +119,7 @@ export default function SplashScreen({ onFinish }: SplashScreenProps) {
       testID="splash-screen"
       style={[styles.container, { opacity: screenOpacity }]}
     >
+      <TravelWallpaper />
       <Animated.View
         style={{
           opacity: logoOpacity,

@@ -6,11 +6,11 @@ plan when a stop becomes unsafe.
 
 ## Scope right now: frontend only
 
-This repository holds the React Native (Expo) frontend. No backend and no
-repair engine yet. The 9 screens from the user-flows document are built
-here, with the travel dataset bundled as JSON so the app works offline,
-and the cost formula for display. Alert and repair screens run on clearly
-marked mock data until the backend exists.
+This repository holds the React Native (Expo) frontend. There is no
+backend or repair engine yet. The travel dataset is bundled for offline
+itinerary and cost calculations. In the demo, completed trips are saved
+locally per signed-in mock user; advisory data remains clearly marked as
+mock data until a backend exists.
 
 ## Data
 
@@ -21,4 +21,9 @@ in PKR, 2026, indicative for planning and demo, not booking-grade.
 
 ## Status
 
-First commit. Scope note and project description only; no app code yet.
+The frontend includes account flows, trip setup, and itinerary screens.
+After setup, users compare three collapsed hotel-tier options, inspect
+their itineraries and suggested hotels, and explicitly approve one before
+it is saved. The hotel catalog is bundled from `destination_data/hotels.csv`.
+Saved trips persist locally per signed-in mock user while the backend is
+being developed.

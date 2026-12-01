@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { getMockUsers } from '../data/mock-users';
@@ -18,10 +19,19 @@ type AuthContextValue = {
   accounts: AccountsState;
   addAccount: (name: string, email: string, password: string) => MockUser;
   currentUser: MockUser | null;
+  sessionStatus: 'loading' | 'ready';
+  updateAccount: (
+    userId: string,
+    name: string,
+    email: string,
+  ) => 'updated' | 'email-taken' | 'not-found' | 'unavailable';
+  signOut: () => void;
+  deleteAccount: (userId: string) => void;
   signIn: (userId: string) => void;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+const SESSION_STORAGE_KEY = 'safesafar.mock-session.v1';
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [accounts, setAccounts] = useState<AccountsState>(() => {
@@ -32,6 +42,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   });
   const [currentUser, setCurrentUser] = useState<MockUser | null>(null);
+  const [sessionStatus, setSessionStatus] = useState<'loading' | 'ready'>(
+    'loading',
+  );
+  const sessionActionRef = useRef(false);
 
   // The list changes when signup adds an account, but signIn is
   // called later, from the form's delayed callback, so it cannot
@@ -43,6 +57,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     accountsRef.current = accounts;
   }, [accounts]);
 
+  useEffect(() => {
+    let active = true;
+    void AsyncStorage.getItem(SESSION_STORAGE_KEY)
+      .then((userId) => {
+        if (!active) {
+          return;
+        }
+        if (!sessionActionRef.current && userId !== null) {
+          const current = accountsRef.current;
+          const user = current.ok
+            ? current.users.find((entry) => entry.id === userId)
+            : undefined;
+          if (user !== undefined) {
+            setCurrentUser(user);
+          } else {
+            void AsyncStorage.removeItem(SESSION_STORAGE_KEY).catch((error) =>
+              console.error('Failed to clear an invalid mock session.', error),
+            );
+          }
+        }
+        setSessionStatus('ready');
+      })
+      .catch((error: unknown) => {
+        if (!active) {
+          return;
+        }
+        console.error('Failed to restore the mock session.', error);
+        setSessionStatus('ready');
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const signIn = (userId: string) => {
     const current = accountsRef.current;
     if (!current.ok) {
@@ -50,7 +98,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     const user = current.users.find((entry) => entry.id === userId);
     if (user !== undefined) {
+      sessionActionRef.current = true;
+      setSessionStatus('ready');
       setCurrentUser(user);
+      void AsyncStorage.setItem(SESSION_STORAGE_KEY, user.id).catch((error) =>
+        console.error('Failed to persist the mock session.', error),
+      );
     }
   };
 
@@ -74,9 +127,94 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return user;
   };
 
+  const updateAccount: AuthContextValue['updateAccount'] = (
+    userId,
+    name,
+    email,
+  ) => {
+    const current = accountsRef.current;
+    if (!current.ok) {
+      return 'unavailable';
+    }
+
+    const user = current.users.find((entry) => entry.id === userId);
+    if (user === undefined) {
+      return 'not-found';
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    if (
+      current.users.some(
+        (entry) =>
+          entry.id !== userId &&
+          entry.email.toLowerCase() === normalizedEmail,
+      )
+    ) {
+      return 'email-taken';
+    }
+
+    const updatedUser: MockUser = {
+      ...user,
+      name: name.trim(),
+      email: normalizedEmail,
+    };
+    const nextAccounts: AccountsState = {
+      ok: true,
+      users: current.users.map((entry) =>
+        entry.id === userId ? updatedUser : entry,
+      ),
+    };
+    accountsRef.current = nextAccounts;
+    setAccounts(nextAccounts);
+    setCurrentUser((currentUser) =>
+      currentUser?.id === userId ? updatedUser : currentUser,
+    );
+    return 'updated';
+  };
+
+  const signOut = () => {
+    sessionActionRef.current = true;
+    setCurrentUser(null);
+    setSessionStatus('ready');
+    void AsyncStorage.removeItem(SESSION_STORAGE_KEY).catch((error) =>
+      console.error('Failed to clear the mock session.', error),
+    );
+  };
+
+  const deleteAccount = (userId: string) => {
+    const current = accountsRef.current;
+    if (!current.ok) {
+      return;
+    }
+
+    const nextAccounts: AccountsState = {
+      ok: true,
+      users: current.users.filter((user) => user.id !== userId),
+    };
+    accountsRef.current = nextAccounts;
+    setAccounts(nextAccounts);
+    if (currentUser?.id === userId) {
+      sessionActionRef.current = true;
+      setSessionStatus('ready');
+      void AsyncStorage.removeItem(SESSION_STORAGE_KEY).catch((error) =>
+        console.error('Failed to clear the mock session.', error),
+      );
+    }
+    setCurrentUser((current) => (current?.id === userId ? null : current));
+  };
+
   return (
     <AuthContext.Provider
-      value={{ accounts, addAccount, currentUser, signIn }}
+      value={{
+        accounts,
+        addAccount,
+        currentUser,
+        sessionStatus,
+        updateAccount,
+        signOut,
+        deleteAccount,
+        signIn,
+      }}
     >
       {children}
     </AuthContext.Provider>

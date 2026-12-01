@@ -42,13 +42,9 @@ export function interestLabel(tag: InterestTag): string {
   }
 }
 
-// The completed answers travel from the wizard to the plan
-// route as one router param, as JSON. They are transient user
-// input collected in this flow, not a data-layer object, so
-// there is no id to pass and look up instead. The plan route
-// parses the param back with the guard below, and shows a
-// designed empty state when the param is missing or corrupt
-// instead of crashing.
+// The wizard persists completed answers as a saved trip. These
+// helpers remain for the stop-detail route and legacy plan links;
+// incoming JSON is always checked before it is used.
 export function tripSetupAnswersToParam(
   answers: TripSetupAnswers,
 ): string {

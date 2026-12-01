@@ -5,7 +5,7 @@ import type { SavedTrip } from '../types/trip';
 import StatusLozenge from './StatusLozenge';
 import { TRIP_PHOTOS } from './tripPhotos';
 
-// The next trip: a large photo card, the same shape the reference
+// The current trip: a large photo card, the same shape the reference
 // travel apps use for a destination. The photo is the card, with the
 // safety status in the top corner and the trip name and dates sitting
 // on the photo under a soft wash. The whole card is white at rest and
@@ -22,11 +22,11 @@ type NextTripCardProps = {
 export default function NextTripCard({ trip, onPress }: NextTripCardProps) {
   if (trip === undefined) {
     return (
-      <View testID="next-trip-card" style={[styles.card, styles.emptyCard]}>
+      <View testID="current-trip-card" style={[styles.card, styles.emptyCard]}>
         <View style={styles.emptyIcon} accessibilityElementsHidden>
           <Ionicons name="map-outline" size={22} color={theme.colors.brand} />
         </View>
-        <Text style={styles.emptyTitle}>No trip planned yet</Text>
+        <Text style={styles.emptyTitle}>No current trip yet</Text>
         <Text style={styles.emptyMeta}>
           Plan one and SafeSafar checks the roads before you go.
         </Text>
@@ -58,7 +58,7 @@ export default function NextTripCard({ trip, onPress }: NextTripCardProps) {
         />
       </View>
       <View style={styles.textBlock}>
-        <Text style={styles.kicker}>Next trip</Text>
+        <Text style={styles.kicker}>Current trip</Text>
         <Text style={styles.title} numberOfLines={2}>
           {trip.places}
         </Text>
@@ -71,7 +71,7 @@ export default function NextTripCard({ trip, onPress }: NextTripCardProps) {
 
   if (onPress === undefined) {
     return (
-      <View testID="next-trip-card" style={styles.card}>
+      <View testID="current-trip-card" style={styles.card}>
         {content}
       </View>
     );
@@ -79,9 +79,9 @@ export default function NextTripCard({ trip, onPress }: NextTripCardProps) {
 
   return (
     <Pressable
-      testID="next-trip-card"
+      testID="current-trip-card"
       accessibilityRole="button"
-      accessibilityLabel={`Next trip: ${trip.places}, ${trip.dates}`}
+      accessibilityLabel={`Current trip: ${trip.places}, ${trip.dates}`}
       onPress={onPress}
       style={({ pressed }) => [
         styles.card,
