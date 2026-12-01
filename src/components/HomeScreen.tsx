@@ -1,59 +1,52 @@
-import { useCallback, useEffect } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { useEffect } from 'react';
+import {
+  ActivityIndicator,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
-  withDelay,
   withTiming,
 } from 'react-native-reanimated';
 import { useAuth } from '../store/AuthContext';
 import { theme } from '../theme';
 import type { SavedTrip } from '../types/trip';
-import { SAMPLE_TRIPS } from '../data/sample-trips';
 import { todayLine } from '../utils/date';
 import { firstNameOf } from '../utils/user';
-import EmptyState from './EmptyState';
 import NextTripCard from './NextTripCard';
+import PrimaryButton from './PrimaryButton';
 import SectionHeading from './SectionHeading';
-import TripCard from './TripCard';
+import TravelWallpaper from './TravelWallpaper';
 
-// The Home screen: the first thing a user sees after logging in.
-//
-// Home is deliberately short. It holds the date, the greeting, the
-// next trip and the other trips, and nothing else. My trips, Alerts
-// and Settings are already in the bottom tab bar, so repeating them
-// here as shortcut circles would be the same destination twice, and
-// the account and settings icons in the header were a third copy of
-// Settings. Planning a trip is the one action Home needs, and it is
-// the quiet link beside the "Next trip" heading, which keeps it in
-// sight without adding another block to the page.
-//
-// With no trips, the page would be a greeting over empty space, so
-// the empty state replaces the trip sections and carries the plan
-// action as a real button instead of the link.
-//
-// The trips come from the sample list until trip setup stores real
-// ones; pass trips in to show a different list, and pass an empty
-// list for the empty state.
+// Home focuses on the main planning action and one current trip. The
+// complete trip list belongs in the My trips tab.
 type HomeScreenProps = {
   trips?: SavedTrip[];
+  tripsLoading?: boolean;
+  tripError?: string | null;
+  onRetryTrips?: () => void;
+  onOpenTrip?: (tripId: string) => void;
   onPlanTrip: () => void;
 };
 
 export default function HomeScreen({
-  trips = SAMPLE_TRIPS,
+  trips = [],
+  tripsLoading = false,
+  tripError = null,
+  onRetryTrips,
+  onOpenTrip,
   onPlanTrip,
 }: HomeScreenProps) {
   const { accounts, currentUser } = useAuth();
   const reduceMotion = useReducedMotion();
   const fade = useSharedValue(0);
 
-  // The effect comes before the style worklet below: the lint rule
-  // treats a shared value as immutable once a hook callback has
-  // captured it, so the assignment must precede the capture. With
-  // reduced motion the duration is 0, so the screen appears at once.
   useEffect(() => {
     fade.value = withTiming(1, {
       duration: reduceMotion ? 0 : theme.motion.duration.xlong,
@@ -62,16 +55,10 @@ export default function HomeScreen({
 
   const fadeStyle = useAnimatedStyle(() => ({ opacity: fade.value }));
 
-  const renderTrip = useCallback(
-    ({ item, index }: { item: SavedTrip; index: number }) => (
-      <TripRow trip={item} index={index} reduceMotion={reduceMotion} />
-    ),
-    [reduceMotion],
-  );
-
   if (!accounts.ok) {
     return (
       <SafeAreaView style={styles.container}>
+        <TravelWallpaper />
         <View style={styles.centered}>
           <Text style={styles.heading}>Hi there</Text>
           <Text style={styles.body}>
@@ -84,98 +71,80 @@ export default function HomeScreen({
   }
 
   const greeting = `Hi ${firstNameOf(currentUser?.name ?? '')}`;
-  const nextTrip = trips[0];
-  const otherTrips = trips.slice(1);
+  const currentTrip = trips[0];
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
+      <TravelWallpaper />
       <Animated.View testID="home-fade" style={[styles.fade, fadeStyle]}>
-        <FlatList
-          testID="trips-list"
-          data={otherTrips}
-          keyExtractor={(trip) => trip.id}
-          renderItem={renderTrip}
-          contentContainerStyle={styles.listContent}
-          ListHeaderComponent={
-            <View>
-              <View style={styles.header}>
-                <Text testID="today-date" style={styles.date}>
-                  {todayLine(new Date())}
-                </Text>
-                <Text testID="greeting" style={styles.heading}>
-                  {greeting}
-                </Text>
-              </View>
+        <ScrollView
+          testID="home-content"
+          contentContainerStyle={styles.content}
+        >
+          <View style={styles.greetingBlock}>
+            <Text testID="today-date" style={styles.date}>
+              {todayLine(new Date())}
+            </Text>
+            <Text testID="greeting" style={styles.heading}>
+              {greeting}
+            </Text>
+            <Text style={styles.greetingSubtext}>
+              Ready for your next adventure?
+            </Text>
+          </View>
 
-              {nextTrip !== undefined ? (
-                <View style={styles.nextTripBlock}>
-                  <SectionHeading
-                    title="Next trip"
-                    action={{
-                      label: 'Plan a new trip',
-                      onPress: onPlanTrip,
-                    }}
-                  />
-                  <NextTripCard trip={nextTrip} />
-                </View>
-              ) : null}
-
-              {otherTrips.length > 0 ? (
-                <SectionHeading title="Your trips" />
-              ) : null}
-            </View>
-          }
-          ListEmptyComponent={
-            trips.length === 0 ? (
-              <EmptyState
-                testID="empty-trips"
-                icon="map-outline"
-                heading="No trips yet"
-                body="Plan your first one and SafeSafar will check the roads before you go."
-                actionLabel="Plan a trip"
-                onPress={onPlanTrip}
-                actionTestID="empty-plan-trip-button"
+          <View testID="plan-trip-feature" style={styles.planFeature}>
+            <View style={styles.featureIcon} accessibilityElementsHidden>
+              <Ionicons
+                name="map-outline"
+                size={24}
+                color={theme.colors.textInverse}
               />
-            ) : undefined
-          }
-        />
+            </View>
+            <Text style={styles.featureTitle}>Plan a safer trip</Text>
+            <Text style={styles.featureBody}>
+              Choose your destinations, dates, interests, and budget to build
+              a trip that feels like yours.
+            </Text>
+            <PrimaryButton
+              testID="home-plan-trip-button"
+              label="Plan a trip"
+              icon="arrow-forward"
+              onPress={onPlanTrip}
+            />
+          </View>
+
+          <View style={styles.currentTripBlock}>
+            <SectionHeading
+              title="Current trip"
+              testID="current-trip-heading"
+            />
+            {tripsLoading ? (
+              <View testID="current-trip-loading" style={styles.tripMessage}>
+                <ActivityIndicator color={theme.colors.brand} />
+                <Text style={styles.body}>Loading your trips…</Text>
+              </View>
+            ) : tripError !== null ? (
+              <View testID="current-trip-error" style={styles.tripMessage}>
+                <Text style={styles.body}>{tripError}</Text>
+                {onRetryTrips !== undefined ? (
+                  <PrimaryButton label="Try again" onPress={onRetryTrips} />
+                ) : null}
+              </View>
+            ) : (
+              <NextTripCard
+                trip={currentTrip}
+                onPress={
+                  currentTrip === undefined || onOpenTrip === undefined
+                    ? undefined
+                    : () => onOpenTrip(currentTrip.id)
+                }
+              />
+            )}
+          </View>
+        </ScrollView>
       </Animated.View>
     </SafeAreaView>
-  );
-}
-
-// One list row, with its own entrance so rows rise in order rather
-// than all at once. Kept in this file because it is a list-row
-// concern, not a reusable card: TripCard itself knows nothing about
-// animation.
-function TripRow({
-  trip,
-  index,
-  reduceMotion,
-}: {
-  trip: SavedTrip;
-  index: number;
-  reduceMotion: boolean;
-}) {
-  const progress = useSharedValue(0);
-  useEffect(() => {
-    progress.value = withDelay(
-      index * theme.motion.stagger,
-      withTiming(1, {
-        duration: reduceMotion ? 0 : theme.motion.duration.xlong,
-      }),
-    );
-  }, [index, progress, reduceMotion]);
-
-  const style = useAnimatedStyle(() => ({
-    opacity: progress.value,
-    transform: [{ translateY: (1 - progress.value) * 14 }],
-  }));
-
-  return (
-    <Animated.View style={style}>
-      <TripCard trip={trip} />
-    </Animated.View>
   );
 }
 
@@ -187,42 +156,73 @@ const styles = StyleSheet.create({
   fade: {
     flex: 1,
   },
+  content: {
+    flexGrow: 1,
+    justifyContent: 'space-between',
+    gap: theme.spacing.space300,
+    paddingHorizontal: theme.home.screenMargin,
+    paddingTop: theme.spacing.space200,
+    paddingBottom: theme.tabs.contentBottomPadding,
+  },
   centered: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     padding: theme.home.screenMargin,
   },
-  // Reference margins: 20, not 16. The extra four points is most of
-  // what makes a layout look unhurried. With the shortcut row gone,
-  // the header also gets a little air beneath it so the next trip
-  // card starts as a separate thought rather than crowding the
-  // greeting.
-  listContent: {
-    paddingHorizontal: theme.home.screenMargin,
-    paddingTop: theme.spacing.space150,
-    paddingBottom: theme.tabs.contentBottomPadding,
-  },
-  header: {
-    marginBottom: theme.spacing.space400,
+  greetingBlock: {
+    gap: theme.spacing.space050,
   },
   date: {
     ...theme.typography.caption,
-    fontWeight: '500',
     color: theme.colors.textMuted,
-    marginBottom: theme.spacing.space050,
   },
   heading: {
     ...theme.typography.display,
     color: theme.colors.text,
+  },
+  greetingSubtext: {
+    ...theme.typography.bodySmall,
+    color: theme.colors.textSubtle,
+  },
+  planFeature: {
+    backgroundColor: theme.colors.brandSoft,
+    borderRadius: theme.radius.surface,
+    padding: theme.spacing.space300,
+    gap: theme.spacing.space150,
+  },
+  featureIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.brand,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  featureTitle: {
+    ...theme.typography.sectionTitle,
+    color: theme.colors.text,
+  },
+  featureBody: {
+    ...theme.typography.bodySmall,
+    color: theme.colors.textSubtle,
+  },
+  currentTripBlock: {
+    paddingBottom: theme.spacing.space100,
+  },
+  tripMessage: {
+    minHeight: theme.home.nextTripCardHeight,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: theme.spacing.space150,
+    padding: theme.spacing.space300,
+    borderRadius: theme.radius.surface,
+    backgroundColor: theme.colors.surface,
   },
   body: {
     ...theme.typography.body,
     color: theme.colors.text,
     textAlign: 'center',
     marginTop: theme.spacing.space100,
-  },
-  nextTripBlock: {
-    marginBottom: theme.spacing.space300,
   },
 });

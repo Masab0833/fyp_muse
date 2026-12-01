@@ -4,11 +4,9 @@ import { theme } from '../theme';
 import AuthSpinner from './AuthSpinner';
 
 // The loading screen after "See my plan": about 2.5 seconds
-// with rotating messages, then the plan. The messages are
-// loading copy only: there are no advisories in the app yet,
-// so nothing here claims a result. The timers are cleared when
-// the screen unmounts, so going back during loading cannot
-// navigate to the plan afterwards.
+// with rotating messages, then the option review. It never saves
+// a trip by itself; that happens only after the user approves an
+// option. The messages are mock loading copy, not real checks.
 export const SETUP_LOADING_MESSAGES: readonly string[] = [
   "Checking today's advisories...",
   'Finding safe places...',

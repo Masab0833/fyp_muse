@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { theme } from '../theme';
+import TravelWallpaper from './TravelWallpaper';
 
 // The login screen's photo backdrop: the Hunza Valley from Eagle's
 // Nest, with a wash over it. The wash is at 0.45: enough for the
@@ -35,6 +36,7 @@ export default function LoginBackground({ children }: LoginBackgroundProps) {
         accessibilityElementsHidden
       />
       <View style={styles.scrim} />
+      <TravelWallpaper patternId="login-travel-doodles" />
       {children}
     </View>
   );

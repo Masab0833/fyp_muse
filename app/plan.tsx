@@ -1,6 +1,8 @@
 // The plan screen: the trip page from Flow 2. It answers one
 // question before anything else, is my trip safe right now, then
-// shows the trip day by day.
+// shows the trip day by day. Saved trips load by id from the local
+// trip store; guarded answers params remain for stop details and
+// legacy plan links.
 //
 // The top keeps the summary from the wizard landing (photo hero,
 // cost strip, details card), then the safety banner, then the
@@ -8,19 +10,25 @@
 // plan is derived from the wizard answers by deriveItinerary:
 // days split across the picked places, one mid-band hotel per
 // stop, real drive times between stops. Tapping a stop opens its
-// detail screen. The answers arrive as one router param; a
-// missing or corrupt param shows a designed empty state instead
-// of a crash, so opening this route on its own is safe.
+// detail screen. Missing, deleted or corrupt trip data shows a
+// designed state instead of crashing, so a stale link is safe.
 //
 // The stops are a FlatList with stable ids, per AGENTS.md. The
 // header holds everything above the timeline; the footer holds
 // the budget bar and the way home.
 import { useCallback, useMemo, useState } from 'react';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { theme } from '../src/theme';
+import { useTrips } from '../src/store/TripContext';
 import { DESTINATIONS } from '../src/data/destinations';
 import { todayLine, toIsoDate } from '../src/utils/date';
 import { deriveItinerary } from '../src/utils/itinerary';
@@ -38,20 +46,37 @@ import RouteMap from '../src/components/RouteMap';
 import SafetyBanner from '../src/components/SafetyBanner';
 import SectionHeading from '../src/components/SectionHeading';
 import TimelineStopCard from '../src/components/TimelineStopCard';
+import TravelWallpaper from '../src/components/TravelWallpaper';
 import ViewToggle from '../src/components/ViewToggle';
 import type { PlanView } from '../src/components/ViewToggle';
 
 export default function Plan() {
   const params = useLocalSearchParams();
-  const answers = parseTripSetupAnswers(params.answers);
+  const tripId = typeof params.tripId === 'string' ? params.tripId : null;
+  const {
+    status: tripsStatus,
+    errorMessage: tripsError,
+    isSignedIn,
+    getTripById,
+    retry,
+  } = useTrips();
+  const savedTrip = tripId === null ? undefined : getTripById(tripId);
+  const hotelBand = savedTrip?.hotelBand ?? 'mid';
+  const answers =
+    tripId === null
+      ? parseTripSetupAnswers(params.answers)
+      : (savedTrip?.answers ?? null);
   const [view, setView] = useState<PlanView>('timeline');
 
   const now = useMemo(() => new Date(), []);
   const todayIso = toIsoDate(now);
 
   const plan = useMemo(
-    () => (answers !== null ? deriveItinerary(answers, todayIso) : null),
-    [answers, todayIso],
+    () =>
+      answers !== null
+        ? deriveItinerary(answers, todayIso, hotelBand)
+        : null,
+    [answers, todayIso, hotelBand],
   );
 
   const openStop = useCallback(
@@ -64,10 +89,11 @@ export default function Plan() {
         params: {
           answers: tripSetupAnswersToParam(answers),
           stop: String(stop.index),
+          hotelBand,
         },
       });
     },
-    [answers],
+    [answers, hotelBand],
   );
 
   const renderStop = useCallback(
@@ -77,9 +103,78 @@ export default function Plan() {
     [openStop],
   );
 
+  if (tripId !== null && tripsStatus === 'loading') {
+    return (
+      <SafeAreaView style={styles.container}>
+        <TravelWallpaper />
+        <View style={styles.loading}>
+          <ActivityIndicator color={theme.colors.brand} />
+          <Text style={styles.fallbackNote}>Loading your saved trip…</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  if (tripId !== null && tripsStatus === 'error') {
+    return (
+      <SafeAreaView style={styles.container}>
+        <TravelWallpaper />
+        <EmptyState
+          icon="cloud-offline-outline"
+          heading="Your trip couldn’t load"
+          body={tripsError ?? 'Saved trips are temporarily unavailable.'}
+          actionLabel="Try again"
+          onPress={() => void retry()}
+          actionTestID="plan-retry-trips-button"
+        />
+      </SafeAreaView>
+    );
+  }
+
+  if (
+    tripId !== null &&
+    tripsStatus === 'ready' &&
+    !isSignedIn
+  ) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <TravelWallpaper />
+        <EmptyState
+          icon="person-outline"
+          heading="Sign in to open this trip"
+          body="Your saved trip is still on this device. Sign in with the account that created it."
+          actionLabel="Sign in"
+          onPress={() => router.replace('/login')}
+          actionTestID="plan-sign-in-button"
+        />
+      </SafeAreaView>
+    );
+  }
+
+  if (
+    tripId !== null &&
+    tripsStatus === 'ready' &&
+    savedTrip === undefined
+  ) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <TravelWallpaper />
+        <EmptyState
+          icon="map-outline"
+          heading="Trip not found"
+          body="It may have been removed from this device."
+          actionLabel="Back to Home"
+          onPress={() => router.replace('/home')}
+          actionTestID="plan-missing-trip-home-button"
+        />
+      </SafeAreaView>
+    );
+  }
+
   if (answers === null) {
     return (
       <SafeAreaView style={styles.container}>
+        <TravelWallpaper />
         <EmptyState
           icon="map-outline"
           heading="No trip planned yet"
@@ -99,6 +194,7 @@ export default function Plan() {
   if (plan === null) {
     return (
       <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+        <TravelWallpaper />
         <View style={styles.fallback}>
           <PlanSummary answers={answers} />
           <Text style={styles.fallbackNote}>
@@ -123,6 +219,7 @@ export default function Plan() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <TravelWallpaper />
       <FlatList
         data={view === 'timeline' ? stops : []}
         keyExtractor={(stop) => stop.id}
@@ -193,6 +290,13 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: theme.colors.canvas,
+  },
+  loading: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: theme.spacing.space150,
+    padding: theme.home.screenMargin,
   },
   listContent: {
     paddingHorizontal: theme.home.screenMargin,

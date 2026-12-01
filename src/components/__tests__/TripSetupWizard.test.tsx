@@ -44,6 +44,13 @@ jest.mock('expo-router', () => ({
   router: { replace: jest.fn(), push: jest.fn(), back: jest.fn() },
 }));
 
+jest.mock('../../store/TripContext', () => ({
+  __esModule: true,
+  useTrips: jest.fn(() => ({
+    createTrip: jest.fn(async () => ({ id: 'trip-created' })),
+  })),
+}));
+
 // Picks a city through the dropdown, as a user would.
 // The city list lives in a bottom sheet, which is declared as a modal
 // view. Everything outside a modal is correctly inaccessible to a
@@ -1061,8 +1068,10 @@ describe('trip setup wizard, loading screen', () => {
     expect(queryByTestId('wizard-next-button')).toBeNull();
   });
 
-  it('the messages rotate and then the plan opens with the answers', async () => {
-    const { getByTestId, getByText } = await render(<TripSetupRoute />);
+  it('shows collapsed plan options and saves only after explicit approval', async () => {
+    const { getByTestId, getByText, queryByTestId } = await render(
+      <TripSetupRoute />,
+    );
     await goToLoading(getByTestId);
     await act(async () => {
       jest.advanceTimersByTime(900);
@@ -1075,26 +1084,26 @@ describe('trip setup wizard, loading screen', () => {
     await act(async () => {
       jest.advanceTimersByTime(800);
     });
+    expect(getByText('Choose your trip plan')).toBeTruthy();
+    expect(getByTestId('plan-option-recommended-badge')).toBeTruthy();
+    expect(queryByTestId('plan-option-details-budget')).toBeNull();
+    expect(queryByTestId('plan-option-details-mid')).toBeNull();
+    expect(queryByTestId('plan-option-details-luxury')).toBeNull();
+    expect(jest.mocked(router.replace)).not.toHaveBeenCalled();
+
+    await fireEvent.press(getByTestId('plan-option-toggle-budget'));
+    expect(getByTestId('plan-option-details-budget')).toBeTruthy();
+    expect(getByText('Tourist Cottage')).toBeTruthy();
+    await fireEvent.press(getByTestId('plan-option-select-budget'));
+    await fireEvent.press(getByTestId('plan-options-approve'));
+
     expect(jest.mocked(router.replace)).toHaveBeenCalledTimes(1);
     const call = jest.mocked(router.replace).mock.calls[0][0] as {
       pathname: string;
-      params: { answers: string };
+      params: { tripId: string };
     };
     expect(call.pathname).toBe('/plan');
-    expect(JSON.parse(call.params.answers)).toEqual({
-      city: 'Islamabad',
-      startDate: toIsoDate(
-        new Date(targetMonth().year, targetMonth().month, 12),
-      ),
-      endDate: toIsoDate(
-        new Date(targetMonth().year, targetMonth().month, 16),
-      ),
-      places: ['hunza'],
-      interests: ['nature'],
-      budgetPkr: 60000,
-      travelers: 1,
-      priority: 'cheap',
-    });
+    expect(call.params.tripId).toBe('trip-created');
   });
 
   it('back during loading returns to step 6 with the priority kept', async () => {

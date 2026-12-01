@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 import { AuthProvider } from '../src/store/AuthContext';
+import { TripProvider } from '../src/store/TripContext';
 
 // The route map is the app/ folder. Header is off everywhere: screens
 // draw their own top bar per DESIGN.md, never the platform default.
@@ -8,7 +9,9 @@ import { AuthProvider } from '../src/store/AuthContext';
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <Stack screenOptions={{ headerShown: false }} />
+      <TripProvider>
+        <Stack screenOptions={{ headerShown: false }} />
+      </TripProvider>
     </AuthProvider>
   );
 }

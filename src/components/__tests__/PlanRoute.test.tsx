@@ -11,7 +11,9 @@ import {
 import { router, useLocalSearchParams } from 'expo-router';
 import { tripSetupAnswersToParam } from '../../utils/trip-setup';
 import { addDaysIso, toIsoDate } from '../../utils/date';
+import type { SavedTripRecord } from '../../types/trip';
 import type { TripSetupAnswers } from '../../types/trip-setup';
+import { useTrips } from '../../store/TripContext';
 import PlanRoute from '../../../app/plan';
 
 // Reanimated is a native animation library: under Jest it is
@@ -45,6 +47,11 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: jest.fn(),
 }));
 
+jest.mock('../../store/TripContext', () => ({
+  __esModule: true,
+  useTrips: jest.fn(),
+}));
+
 const ANSWERS: TripSetupAnswers = {
   city: 'Islamabad',
   startDate: '2026-12-12',
@@ -55,6 +62,26 @@ const ANSWERS: TripSetupAnswers = {
   travelers: 2,
   priority: 'cheap',
 };
+
+function tripStore(
+  trips: SavedTripRecord[] = [],
+): ReturnType<typeof useTrips> {
+  return {
+    status: 'ready',
+    errorMessage: null,
+    isSignedIn: true,
+    trips,
+    getTripById: (tripId) => trips.find((trip) => trip.id === tripId),
+    createTrip: async () => {
+      throw new Error('Not used in this test.');
+    },
+    retry: async () => {},
+  };
+}
+
+beforeEach(() => {
+  jest.mocked(useTrips).mockReturnValue(tripStore());
+});
 
 // Dates near today, so the trip sits inside the 14-day advisory
 // window whatever day the tests run: a December trip is past the
@@ -115,6 +142,46 @@ describe('plan placeholder', () => {
     expect(getByTestId('plan-summary-priority')).toHaveTextContent(
       'Keep it cheap',
     );
+  });
+
+  it('reopens a saved trip by id instead of requiring route-encoded answers', async () => {
+    const savedTrip: SavedTripRecord = {
+      id: 'trip-saved-hunza',
+      ownerId: 'demo',
+      createdAt: '2026-11-30T12:00:00.000Z',
+      hotelBand: 'budget',
+      answers: ANSWERS,
+    };
+    jest.mocked(useTrips).mockReturnValue(tripStore([savedTrip]));
+    jest.mocked(useLocalSearchParams).mockReturnValue({
+      tripId: savedTrip.id,
+    });
+
+    const { getByTestId, getByText } = await render(<PlanRoute />);
+
+    expect(getByTestId('plan-heading')).toHaveTextContent(
+      'Hunza and Skardu',
+    );
+    expect(getByTestId('plan-summary-city')).toHaveTextContent(
+      'From Islamabad',
+    );
+    expect(getByText('Tourist Cottage')).toBeTruthy();
+  });
+
+  it('asks the user to sign in before resolving a saved trip', async () => {
+    jest.mocked(useLocalSearchParams).mockReturnValue({
+      tripId: 'trip-saved-hunza',
+    });
+    jest.mocked(useTrips).mockReturnValue({
+      ...tripStore(),
+      isSignedIn: false,
+    });
+
+    const { getByTestId, getByText } = await render(<PlanRoute />);
+
+    expect(getByText('Sign in to open this trip')).toBeTruthy();
+    await fireEvent.press(getByTestId('plan-sign-in-button'));
+    expect(jest.mocked(router.replace)).toHaveBeenCalledWith('/login');
   });
 
   it('says "1 traveler" for a solo trip', async () => {
@@ -246,7 +313,11 @@ describe('plan timeline', () => {
     await fireEvent.press(getByTestId('timeline-stop-skardu'));
     expect(jest.mocked(router.push)).toHaveBeenCalledWith({
       pathname: '/stop-detail',
-      params: { answers: tripSetupAnswersToParam(ANSWERS), stop: '1' },
+      params: {
+        answers: tripSetupAnswersToParam(ANSWERS),
+        stop: '1',
+        hotelBand: 'mid',
+      },
     });
   });
 

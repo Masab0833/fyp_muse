@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { theme } from '../theme';
+import TravelWallpaper from './TravelWallpaper';
 
 // The signup screen's photo backdrop: Lake Saiful Muluk near Naran,
 // with a dark scrim over it. The scrim is the modal blanket token at
@@ -32,6 +33,7 @@ export default function SignupBackground({ children }: SignupBackgroundProps) {
         accessibilityElementsHidden
       />
       <View style={styles.scrim} />
+      <TravelWallpaper patternId="signup-travel-doodles" />
       {children}
     </View>
   );
